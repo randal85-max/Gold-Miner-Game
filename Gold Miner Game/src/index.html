@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="author" content="CA Randal Rodrigues">
+<title>Gold Miner Classic: Gold Rush - Developed by CA Randal Rodrigues</title>
+<link rel="icon" href="data:,">
+<style>/*CSS*/</style>
+</head>
+<body>
+<div id="app">
+  <header id="hud" class="off">
+    <div class="stat"><label>Level</label><b id="hLevel">1</b></div>
+    <div class="stat"><label>Money</label><b id="hMoney">$0</b></div>
+    <div class="stat"><label>Target</label><b id="hTarget">$650</b></div>
+    <div class="stat"><label>Time</label><b id="hTime">60</b></div>
+    <div class="stat"><label>Collected</label><b id="hCount">0</b></div>
+    <div class="stat wallet"><label>Wallet</label><b id="hWallet">$0</b></div>
+  </header>
+  <main id="stage">
+    <canvas id="game" aria-label="Mining area. Click, tap or press space to drop the claw."></canvas>
+    <button id="btnFinish" hidden>Target met! Finish level &#9654;</button>
+    <div id="banner"><h2></h2><p></p></div>
+  </main>
+  <footer id="panel" class="off">
+    <button id="bDyn" title="Dynamite (D)"><img data-icon="dynamite" alt=""><span class="label">Dynamite</span><span class="count" id="nDyn">0</span></button>
+    <button id="bPot" title="Strength potion (S)"><img data-icon="potion" alt=""><span id="potLabel">Potion</span><span class="count" id="nPot">0</span></button>
+    <button id="bBomb" title="Bomb (B)"><img data-icon="bomb" alt=""><span class="label">Bomb</span><span class="count" id="nBomb">0</span></button>
+    <button id="btnPause" title="Pause (P)">Pause</button>
+    <button class="soundBtn" title="Sound (M)">Sound: On</button>
+    <div id="perks"></div>
+  </footer>
+</div>
+<div id="play" class="screen"></div>
+
+<section id="menu" class="screen active"><div class="box">
+  <h1>GOLD MINER<br>CLASSIC<small>GOLD RUSH</small></h1>
+  <div class="buttons">
+    <button id="btnPlay">Play Game</button>
+    <button id="btnContinue" hidden>Continue</button>
+    <button id="btnDaily" hidden>Claim Daily Reward</button>
+    <button id="btnHow">How to Play</button>
+    <button id="btnMiners">Miners</button>
+    <button id="btnSettings">Settings</button>
+    <button id="btnScores">High Scores</button>
+  </div>
+  <p id="menuStats"></p>
+  <p class="credit">Developed by <b>CA Randal Rodrigues</b></p>
+</div></section>
+
+<section id="how" class="screen"><div class="box">
+  <h2>How to Play</h2>
+  <ul class="how">
+    <li>The claw swings on its own. Press <kbd>Space</kbd>, click or tap the mine to drop it.</li>
+    <li>Reach the target money before the 60 second timer runs out. Once you have it, finish early (<kbd>Enter</kbd>) for a time bonus, or keep digging.</li>
+    <li>Heavy things come up slowly. Small gold and gems are quick.</li>
+    <li>Gold $100 to $1,000, diamonds $1,500, silver $50, rocks $10. Mystery bags can hold anything.</li>
+    <li>TNT barrels blow up everything around them. Glinting mounds hide treasure chests.</li>
+    <li>Valuable hauls in a row build a combo bonus of up to 50%.</li>
+    <li><kbd>D</kbd> dynamite (drop the load), <kbd>S</kbd> strength potion, <kbd>B</kbd> bomb, <kbd>P</kbd> pause, <kbd>M</kbd> sound.</li>
+  </ul>
+  <div class="buttons"><button class="back">Back</button></div>
+</div></section>
+
+<section id="settings" class="screen"><div class="box">
+  <h2>Settings</h2>
+  <label class="setting"><span>Background music</span><input type="checkbox" id="setMusic"></label>
+  <label class="setting"><span>Sound effects</span><input type="checkbox" id="setSfx"></label>
+  <label class="setting"><span>Screen shake</span><input type="checkbox" id="setShake"></label>
+  <label class="setting"><span>Volume</span><input type="range" id="setVolume" min="0" max="100"></label>
+  <div class="buttons"><button class="back">Back</button><button id="btnReset">Reset all progress</button></div>
+  <p class="credit">Developed by <b>CA Randal Rodrigues</b></p>
+</div></section>
+
+<section id="scores" class="screen"><div class="box">
+  <h2>High Scores</h2>
+  <div id="scoreRows"></div>
+  <h2 style="margin-top:18px">Career</h2>
+  <div id="statRows"></div>
+  <h2 style="margin-top:18px">Achievements</h2>
+  <div id="badges" class="badges"></div>
+  <div class="buttons"><button class="back">Back</button></div>
+</div></section>
+
+<section id="miners" class="screen"><div class="box">
+  <h2>Choose your Miner</h2>
+  <div id="minerList"></div>
+  <div class="buttons"><button class="back">Back</button></div>
+</div></section>
+
+<section id="pause" class="screen"><div class="box">
+  <h2>Paused</h2>
+  <div class="buttons">
+    <button id="btnResume">Resume</button>
+    <button id="btnPauseSettings">Settings</button>
+    <button class="soundBtn">Sound: On</button>
+    <button id="btnQuit">Quit to Menu</button>
+  </div>
+  <p class="credit">Quitting restarts this level when you continue.</p>
+</div></section>
+
+<section id="done" class="screen"><div class="box">
+  <h2 id="doneTitle">LEVEL COMPLETE!</h2>
+  <div id="doneRows"></div>
+  <div class="buttons side"><button id="btnNext">Continue</button><button id="btnShop">Shop</button></div>
+</div></section>
+
+<section id="shop" class="screen"><div class="box">
+  <h2>Trading Post</h2>
+  <p>Available balance</p><b id="balance">$0</b>
+  <p id="shopTarget"></p>
+  <div id="shopList" style="margin-top:10px"></div>
+  <div class="buttons side"><button id="shopNext">Start next level</button><button id="shopMenu">Main Menu</button></div>
+</div></section>
+
+<section id="over" class="screen"><div class="box">
+  <h2>GAME OVER</h2>
+  <p id="overNote"></p>
+  <div id="overRows"></div>
+  <div class="buttons side"><button id="btnRestart">Restart</button><button id="btnMenu">Main Menu</button></div>
+  <p class="credit">Developed by <b>CA Randal Rodrigues</b></p>
+</div></section>
+
+<div id="toasts" aria-live="polite"></div>
+<script>/*JS*/</script>
+</body>
+</html>

@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="author" content="CA Randal Rodrigues">
+<title>Gold Miner Classic: Gold Rush - Developed by CA Randal Rodrigues</title>
+<link rel="icon" href="data:,">
+<style>* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #2a1606; color: #fff3d1; font-family: Georgia, 'Times New Roman', serif; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+#app { position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: radial-gradient(circle at 50% 30%, #6b3a12, #241204 75%); }
+#hud, #panel { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: 6px; padding: 6px calc(8px + env(safe-area-inset-right)) 6px calc(8px + env(safe-area-inset-left)); background: linear-gradient(#8a5524, #5a3211); border: 0 solid #f4c430; flex: none; }
+#hud { border-bottom-width: 3px; }
+#panel { border-top-width: 3px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+#hud.off, #panel.off { visibility: hidden; }
+.stat { background: #2f1a08; border: 2px solid #c98f2c; border-radius: 8px; padding: 3px 14px; text-align: center; min-width: 96px; }
+.stat label { display: block; font-size: 10px; letter-spacing: 1px; color: #e3b86a; text-transform: uppercase; }
+.stat b { font-size: 20px; color: #ffe27a; font-variant-numeric: tabular-nums; }
+#hMoney.met { color: #7dff9a; }
+#hTime.low { color: #ff6b4a; animation: pulse .5s infinite alternate; display: inline-block; }
+@keyframes pulse { to { transform: scale(1.25); } }
+#stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+#game { display: block; touch-action: none; cursor: crosshair; box-shadow: 0 0 30px rgba(0,0,0,.6); }
+button { font-family: inherit; font-weight: bold; font-size: 16px; color: #3b1d03; background: linear-gradient(#ffe680, #f2a813); border: 2px solid #7a4a06; border-radius: 10px; padding: 9px 18px; cursor: pointer; box-shadow: 0 4px 0 #7a4a06; touch-action: manipulation; }
+button:hover:not(:disabled) { filter: brightness(1.12); }
+button:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #7a4a06; }
+button:focus-visible { outline: 3px solid #7fe3ff; }
+button:disabled { filter: grayscale(.85) brightness(.75); cursor: default; }
+[hidden] { display: none !important; }
+#panel button { display: flex; align-items: center; gap: 6px; padding: 5px 12px; font-size: 14px; }
+#panel img { width: 24px; height: 24px; }
+#panel .count { background: #3b1d03; color: #ffe27a; border-radius: 9px; padding: 0 7px; }
+#perks { width: 100%; text-align: center; font-size: 11px; color: #f1d9a5; }
+#btnFinish { position: absolute; top: 10px; right: 10px; background: linear-gradient(#b7ff9a, #38b53a); animation: glow 1s infinite alternate; z-index: 2; }
+@keyframes glow { to { filter: brightness(1.2); } }
+#banner { position: absolute; left: 50%; top: 45%; transform: translate(-50%,-50%); text-align: center; pointer-events: none; opacity: 0; white-space: nowrap; text-shadow: 0 3px 0 #4a2403, 0 0 18px #000; }
+#banner h2 { font-size: clamp(30px, 7vw, 62px); color: #ffd42a; }
+#banner p { font-size: clamp(13px, 3vw, 22px); }
+#banner.on { animation: banner 2.2s ease forwards; }
+@keyframes banner { 0% { opacity: 0; transform: translate(-50%,-50%) scale(.4); } 15% { opacity: 1; transform: translate(-50%,-50%) scale(1.08); } 25%, 75% { opacity: 1; transform: translate(-50%,-50%) scale(1); } 100% { opacity: 0; transform: translate(-50%,-90%); } }
+.screen { position: fixed; inset: 0; display: none; overflow-y: auto; padding: 16px; z-index: 5; background: rgba(30,14,2,.62); }
+.screen.active { display: flex; animation: fade .35s ease; }
+@keyframes fade { from { opacity: 0; } }
+#play { display: none !important; }
+.box { margin: auto; width: min(620px, 100%); background: linear-gradient(#7a4719, #45250b); border: 4px solid #f4c430; border-radius: 18px; padding: 20px; text-align: center; box-shadow: 0 16px 50px rgba(0,0,0,.6), inset 0 0 0 3px #7a4a06; }
+#menu { background: rgba(30,14,2,.35); }
+#menu .box { width: min(440px, 100%); }
+h1 { font-size: clamp(34px, 9vw, 58px); line-height: .95; letter-spacing: 2px; color: #ffd42a; text-shadow: 0 2px 0 #c97a00, 0 5px 0 #7a3f00, 0 9px 14px #000; }
+h1 small { display: block; font-size: .46em; color: #fff3d1; letter-spacing: 6px; margin-top: 12px; }
+h2 { font-size: 28px; color: #ffd42a; text-shadow: 0 3px 0 #5a2c00; margin-bottom: 12px; }
+h3 { color: #ffe27a; font-size: 16px; }
+.credit { margin-top: 14px; font-size: 14px; color: #ffe9b0; letter-spacing: .5px; }
+.credit b { color: #ffd42a; }
+.buttons { display: flex; flex-direction: column; gap: 11px; margin: 18px auto 4px; max-width: 280px; }
+.buttons.side { flex-direction: row; flex-wrap: wrap; justify-content: center; max-width: none; }
+#btnPlay { font-size: 24px; padding: 12px; }
+#btnDaily { background: linear-gradient(#d7b4ff, #9a5be0); }
+#menuStats { font-size: 12px; color: #e9cd94; margin-top: 8px; }
+.row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 10px; border-bottom: 1px dashed rgba(255,226,122,.3); text-align: left; white-space: pre-wrap; }
+.row b { color: #ffe27a; white-space: nowrap; }
+.card { display: flex; align-items: center; gap: 12px; text-align: left; background: #2f1a08; border: 2px solid #c98f2c; border-radius: 12px; padding: 10px; margin-bottom: 9px; }
+.card > div { flex: 1; min-width: 0; }
+.card img { width: 48px; height: 48px; flex: none; }
+.card p { font-size: 13px; color: #f1d9a5; }
+.card small { color: #7fe3ff; }
+.card button { flex: none; font-size: 14px; padding: 8px 10px; min-width: 104px; }
+.card.miner img { width: 64px; height: 72px; }
+.card.locked img { filter: brightness(0) opacity(.6); }
+#shopList { max-height: none; }
+#balance { font-size: 30px; color: #7dff9a; }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+.badge { background: #2f1a08; border: 2px solid #6b5535; border-radius: 10px; padding: 8px; opacity: .55; }
+.badge.got { opacity: 1; border-color: #ffd42a; }
+.badge i { display: block; width: 22px; height: 22px; margin: 0 auto 4px; border-radius: 50%; background: #776650; }
+.badge.got i { background: radial-gradient(circle at 35% 30%, #fff6b0, #e09400); }
+.badge b { display: block; font-size: 13px; }
+.badge span { font-size: 11px; color: #e9cd94; }
+.how { text-align: left; font-size: 15px; line-height: 1.55; padding-left: 20px; }
+kbd { background: #2f1a08; border: 1px solid #c98f2c; border-radius: 4px; padding: 0 6px; font-family: monospace; }
+.setting { display: flex; justify-content: space-between; align-items: center; padding: 9px 10px; }
+.setting input[type=checkbox] { width: 22px; height: 22px; accent-color: #f2a813; }
+.setting input[type=range] { width: 55%; accent-color: #f2a813; }
+#toasts { position: fixed; top: 64px; right: 10px; z-index: 9; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+.toast { background: #2f1a08; border: 2px solid #ffd42a; border-radius: 10px; padding: 8px 14px; max-width: 280px; animation: slide .3s ease; }
+.toast b { display: block; color: #ffd42a; font-size: 14px; } .toast span { font-size: 12px; }
+@keyframes slide { from { transform: translateX(120%); } }
+@media (max-width: 700px) {
+  #hud { gap: 3px; padding-top: 4px; } .stat { min-width: 0; flex: 1; padding: 2px 3px; } .stat label { font-size: 8px; letter-spacing: 0; } .stat b { font-size: 14px; }
+  .stat.wallet { display: none; }
+  #panel button { padding: 6px 8px; font-size: 12px; } #panel img { width: 20px; height: 20px; } #panel .label { display: none; } #panel #potLabel { display: none; }
+  .card { flex-wrap: wrap; } .card button { width: 100%; }
+}
+@media (max-height: 500px) {
+  .stat { padding: 0 8px; } .stat label { display: inline; margin-right: 5px; } .stat b { font-size: 14px; }
+  #perks { display: none; } #panel button { padding: 2px 9px; } #panel { padding-top: 3px; }
+  .box { padding: 10px; } h1 { font-size: 30px; } .buttons { gap: 8px; margin-top: 10px; } #menu .box { width: min(720px,100%); }
+  #menu .buttons { display: grid; grid-template-columns: 1fr 1fr; max-width: 520px; } #btnPlay { font-size: 18px; padding: 8px; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hud" class="off">
+    <div class="stat"><label>Level</label><b id="hLevel">1</b></div>
+    <div class="stat"><label>Money</label><b id="hMoney">$0</b></div>
+    <div class="stat"><label>Target</label><b id="hTarget">$650</b></div>
+    <div class="stat"><label>Time</label><b id="hTime">60</b></div>
+    <div class="stat"><label>Collected</label><b id="hCount">0</b></div>
+    <div class="stat wallet"><label>Wallet</label><b id="hWallet">$0</b></div>
+  </header>
+  <main id="stage">
+    <canvas id="game" aria-label="Mining area. Click, tap or press space to drop the claw."></canvas>
+    <button id="btnFinish" hidden>Target met! Finish level &#9654;</button>
+    <div id="banner"><h2></h2><p></p></div>
+  </main>
+  <footer id="panel" class="off">
+    <button id="bDyn" title="Dynamite (D)"><img data-icon="dynamite" alt=""><span class="label">Dynamite</span><span class="count" id="nDyn">0</span></button>
+    <button id="bPot" title="Strength potion (S)"><img data-icon="potion" alt=""><span id="potLabel">Potion</span><span class="count" id="nPot">0</span></button>
+    <button id="bBomb" title="Bomb (B)"><img data-icon="bomb" alt=""><span class="label">Bomb</span><span class="count" id="nBomb">0</span></button>
+    <button id="btnPause" title="Pause (P)">Pause</button>
+    <button class="soundBtn" title="Sound (M)">Sound: On</button>
+    <div id="perks"></div>
+  </footer>
+</div>
+<div id="play" class="screen"></div>
+
+<section id="menu" class="screen active"><div class="box">
+  <h1>GOLD MINER<br>CLASSIC<small>GOLD RUSH</small></h1>
+  <div class="buttons">
+    <button id="btnPlay">Play Game</button>
+    <button id="btnContinue" hidden>Continue</button>
+    <button id="btnDaily" hidden>Claim Daily Reward</button>
+    <button id="btnHow">How to Play</button>
+    <button id="btnMiners">Miners</button>
+    <button id="btnSettings">Settings</button>
+    <button id="btnScores">High Scores</button>
+  </div>
+  <p id="menuStats"></p>
+  <p class="credit">Developed by <b>CA Randal Rodrigues</b></p>
+</div></section>
+
+<section id="how" class="screen"><div class="box">
+  <h2>How to Play</h2>
+  <ul class="how">
+    <li>The claw swings on its own. Press <kbd>Space</kbd>, click or tap the mine to drop it.</li>
+    <li>Reach the target money before the 60 second timer runs out. Once you have it, finish early (<kbd>Enter</kbd>) for a time bonus, or keep digging.</li>
+    <li>Heavy things come up slowly. Small gold and gems are quick.</li>
+    <li>Gold $100 to $1,000, diamonds $1,500, silver $50, rocks $10. Mystery bags can hold anything.</li>
+    <li>TNT barrels blow up everything around them. Glinting mounds hide treasure chests.</li>
+    <li>Valuable hauls in a row build a combo bonus of up to 50%.</li>
+    <li><kbd>D</kbd> dynamite (drop the load), <kbd>S</kbd> strength potion, <kbd>B</kbd> bomb, <kbd>P</kbd> pause, <kbd>M</kbd> sound.</li>
+  </ul>
+  <div class="buttons"><button class="back">Back</button></div>
+</div></section>
+
+<section id="settings" class="screen"><div class="box">
+  <h2>Settings</h2>
+  <label class="setting"><span>Background music</span><input type="checkbox" id="setMusic"></label>
+  <label class="setting"><span>Sound effects</span><input type="checkbox" id="setSfx"></label>
+  <label class="setting"><span>Screen shake</span><input type="checkbox" id="setShake"></label>
+  <label class="setting"><span>Volume</span><input type="range" id="setVolume" min="0" max="100"></label>
+  <div class="buttons"><button class="back">Back</button><button id="btnReset">Reset all progress</button></div>
+  <p class="credit">Developed by <b>CA Randal Rodrigues</b></p>
+</div></section>
+
+<section id="scores" class="screen"><div class="box">
+  <h2>High Scores</h2>
+  <div id="scoreRows"></div>
+  <h2 style="margin-top:18px">Career</h2>
+  <div id="statRows"></div>
+  <h2 style="margin-top:18px">Achievements</h2>
+  <div id="badges" class="badges"></div>
+  <div class="buttons"><button class="back">Back</button></div>
+</div></section>
+
+<section id="miners" class="screen"><div class="box">
+  <h2>Choose your Miner</h2>
+  <div id="minerList"></div>
+  <div class="buttons"><button class="back">Back</button></div>
+</div></section>
+
+<section id="pause" class="screen"><div class="box">
+  <h2>Paused</h2>
+  <div class="buttons">
+    <button id="btnResume">Resume</button>
+    <button id="btnPauseSettings">Settings</button>
+    <button class="soundBtn">Sound: On</button>
+    <button id="btnQuit">Quit to Menu</button>
+  </div>
+  <p class="credit">Quitting restarts this level when you continue.</p>
+</div></section>
+
+<section id="done" class="screen"><div class="box">
+  <h2 id="doneTitle">LEVEL COMPLETE!</h2>
+  <div id="doneRows"></div>
+  <div class="buttons side"><button id="btnNext">Continue</button><button id="btnShop">Shop</button></div>
+</div></section>
+
+<section id="shop" class="screen"><div class="box">
+  <h2>Trading Post</h2>
+  <p>Available balance</p><b id="balance">$0</b>
+  <p id="shopTarget"></p>
+  <div id="shopList" style="margin-top:10px"></div>
+  <div class="buttons side"><button id="shopNext">Start next level</button><button id="shopMenu">Main Menu</button></div>
+</div></section>
+
+<section id="over" class="screen"><div class="box">
+  <h2>GAME OVER</h2>
+  <p id="overNote"></p>
+  <div id="overRows"></div>
+  <div class="buttons side"><button id="btnRestart">Restart</button><button id="btnMenu">Main Menu</button></div>
+  <p class="credit">Developed by <b>CA Randal Rodrigues</b></p>
+</div></section>
+
+<div id="toasts" aria-live="polite"></div>
+<script>/* ===== core.js : rules and simulation. No DOM here, so it can be tested headlessly. ===== */
+const GM = {};
+
+GM.TYPES = {
+  smallGold:  { name: 'Small Gold',  value: 100,  weight: 1.3, r: 14, kind: 'gold' },
+  medGold:    { name: 'Medium Gold', value: 250,  weight: 2.2, r: 22, kind: 'gold' },
+  largeGold:  { name: 'Large Gold',  value: 500,  weight: 3.8, r: 32, kind: 'gold' },
+  giantGold:  { name: 'Giant Gold',  value: 1000, weight: 6.0, r: 47, kind: 'gold' },
+  diamond:    { name: 'Diamond',     value: 1500, weight: 1.1, r: 13, kind: 'gem' },
+  emerald:    { name: 'Emerald',     value: 2000, weight: 1.2, r: 14, kind: 'gem' },
+  ruby:       { name: 'Ruby',        value: 2500, weight: 1.3, r: 15, kind: 'gem' },
+  rareDiamond:{ name: 'Rare Diamond',value: 3500, weight: 1.4, r: 17, kind: 'gem' },
+  silver:     { name: 'Silver',      value: 50,   weight: 2.2, r: 20, kind: 'silver' },
+  bag:        { name: 'Mystery Bag', value: 0,    weight: 2.0, r: 21, kind: 'bag' },
+  chest:      { name: 'Treasure Chest', value: 1200, weight: 4.0, r: 27, kind: 'chest' },
+  rock:       { name: 'Rock',        value: 10,   weight: 6.5, r: 30, kind: 'rock' },
+  bone:       { name: 'Old Bone',    value: 7,    weight: 1.6, r: 17, kind: 'junk' },
+  skull:      { name: 'Skull',       value: 20,   weight: 2.4, r: 19, kind: 'junk' },
+  barrel:     { name: 'TNT Barrel',  value: 0,    weight: 1,   r: 23, kind: 'barrel' },
+  mole:       { name: 'Diamond Mole',value: 1600, weight: 1.8, r: 20, kind: 'mole' }
+};
+
+GM.TARGETS = [650, 1200, 2000, 3000, 4500, 5000, 5500, 6000, 6500, 7000, 7500, 8000, 8500, 9000, 10000];
+GM.LEVEL_TIME = 60;
+GM.BONUS_TIME = 30;
+GM.MAX_ANGLE = 1.30;            // radians either side of straight down
+GM.EXTEND_SPEED = 620;          // px/s
+GM.PULL_SPEED = 560;            // px/s for weight 1
+GM.EMPTY_SPEED = 780;
+
+GM.levelTarget = n => n <= 15 ? GM.TARGETS[n - 1] : Math.min(14000, 10000 + (n - 15) * 400);
+
+GM.ENVIRONMENTS = [
+  { id: 'desert', name: 'Golden Desert' }, { id: 'canyon', name: 'Red Canyon' },
+  { id: 'frost', name: 'Frozen Peaks' }, { id: 'night', name: 'Midnight Mesa' },
+  { id: 'lava', name: 'Volcanic Depths' }
+];
+GM.envFor = n => GM.ENVIRONMENTS[Math.floor((n - 1) / 3) % GM.ENVIRONMENTS.length];
+
+GM.rng = function (seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+};
+
+GM.layout = portrait => portrait
+  ? { W: 600, H: 900, px: 300, py: 138, ground: 160 }
+  : { W: 960, H: 600, px: 480, py: 128, ground: 150 };
+
+/* ---------- level generation ---------- */
+GM.canPlace = function (objs, x, y, r, L) {
+  if (x - r < 8 || x + r > L.W - 8 || y - r < L.ground + 34 || y + r > L.H - 8) return false;
+  const ang = Math.atan2(x - L.px, y - L.py);
+  if (Math.abs(ang) > GM.MAX_ANGLE - 0.07) return false;
+  return objs.every(o => Math.hypot(o.x - x, o.y - y) > o.r + r + 7);
+};
+
+GM.generateLevel = function (level, opts) {
+  opts = opts || {};
+  const rand = GM.rng(opts.seed === undefined ? (Math.random() * 4294967296) : opts.seed);
+  const L = GM.layout(!!opts.portrait);
+  const luck = opts.luck || 0;
+  const bonus = !!opts.bonus;
+  const target = bonus ? 0 : GM.levelTarget(level);
+  const objs = [];
+  const int = (a, b) => a + Math.floor(rand() * (b - a + 1));
+
+  function add(type, deep) {
+    const T = GM.TYPES[type];
+    const scale = type === 'rock' ? 0.8 + rand() * 0.45 : 1;
+    const r = T.r * scale;
+    const top = L.ground + 34 + r;
+    const minY = top + (L.H - 8 - r - top) * (deep || 0);
+    for (let tries = 0; tries < 500; tries++) {
+      const x = r + 8 + rand() * (L.W - 2 * r - 16);
+      const y = (tries < 300 ? minY : top) + rand() * (L.H - 8 - r - (tries < 300 ? minY : top));
+      if (!GM.canPlace(objs, x, y, r, L)) continue;
+      const o = { id: objs.length + 1, type, x, y, r, value: T.value, weight: T.weight * scale, seed: int(1, 1e9), vx: 0, hidden: false };
+      if (type === 'bag') { o.weight = 1.2 + rand() * 4; }
+      if (type === 'chest') { o.hidden = true; o.value = 800 + int(0, 8) * 100 + (level > 9 ? 500 : 0); }
+      if (type === 'mole') { o.vx = (rand() < 0.5 ? -1 : 1) * (40 + Math.min(50, level * 3)); }
+      objs.push(o);
+      return o;
+    }
+    return null;
+  }
+
+  if (bonus) {
+    for (let i = 0; i < 3; i++) add('giantGold', 0.45);
+    for (let i = 0; i < 5; i++) add('diamond', 0.3);
+    for (let i = 0; i < 6; i++) add('largeGold', 0.15);
+    for (let i = 0; i < 8; i++) add('medGold', 0);
+    for (let i = 0; i < 3; i++) add('bag', 0.1);
+    add('chest', 0.5);
+  } else {
+    // Valuables first so there is always room for them.
+    const giants = level === 1 ? 0 : Math.min(3, 1 + Math.floor(level / 6));
+    for (let i = 0; i < giants; i++) add('giantGold', 0.55);
+    const larges = level === 1 ? 1 : 2 + (level > 3 ? 1 : 0) + (level > 8 ? 1 : 0);
+    for (let i = 0; i < larges; i++) add('largeGold', 0.3);
+    const diamonds = (level === 1 ? 0 : Math.min(6, 1 + Math.floor((level - 1) / 3))) + (rand() < luck * 0.3 ? 1 : 0);
+    for (let i = 0; i < diamonds; i++) add('diamond', 0.45);
+    if (level >= 7) for (let i = 0; i < 1 + (level > 11 ? 1 : 0); i++) add('emerald', 0.55);
+    if (level >= 10) for (let i = 0; i < 1 + (level > 13 ? 1 : 0); i++) add('ruby', 0.65);
+    if (level >= 4 && rand() < 0.10 + luck * 0.08) add('rareDiamond', 0.75);
+    if (level >= 3 && rand() < 0.35 + luck * 0.15) add('chest', 0.6);
+    for (let i = 0; i < (level === 1 ? 3 : 4 + (level > 6 ? 1 : 0)); i++) add('medGold', 0.1);
+    for (let i = 0; i < 5 + luck; i++) add('smallGold', 0);
+    for (let i = 0; i < int(1, 2) + (luck > 1 ? 1 : 0); i++) add('bag', 0.15);
+    if (level >= 6) for (let i = 0; i < 1 + (level > 10 ? 1 : 0); i++) add('mole', 0.25);
+
+    // Guarantee the target is comfortably reachable.
+    let total = objs.reduce((s, o) => s + o.value, 0);
+    for (let guard = 0; guard < 60 && total < target * 2.4 + 600; guard++) {
+      const o = add(level >= 6 && rand() < 0.45 ? 'diamond' : (rand() < 0.5 ? 'largeGold' : 'medGold'), 0.2);
+      if (o) total += o.value;
+    }
+    // Obstacles. Lucky Charm removes some of them.
+    const rocks = Math.max(2, 3 + Math.floor(level * 0.55) - luck);
+    for (let i = 0; i < Math.min(rocks, 11); i++) add('rock', 0.1);
+    for (let i = 0; i < 2; i++) add('silver', 0);
+    for (let i = 0; i < int(1, 2); i++) add(rand() < 0.5 ? 'bone' : 'skull', 0);
+    if (level >= 3) for (let i = 0; i < Math.min(4, 1 + Math.floor((level - 3) / 3)); i++) add('barrel', 0.25);
+  }
+  return { level, bonus, target, layout: L, portrait: !!opts.portrait, objects: objs, time: bonus ? GM.BONUS_TIME : GM.LEVEL_TIME, env: GM.envFor(level) };
+};
+
+/* ---------- live world ---------- */
+GM.World = class {
+  /* perks: {strength:0-5, luck:0-3, detector:0-3, pullBonus:0, extraTime:0} ; inv: {dynamite, potion, bomb} */
+  constructor(level, perks, inv, seed) {
+    this.level = level;
+    this.L = level.layout;
+    this.objects = level.objects.map(o => Object.assign({}, o));
+    this.perks = Object.assign({ strength: 0, luck: 0, detector: 0, pullBonus: 0, extraTime: 0 }, perks);
+    this.inv = inv || { dynamite: 0, potion: 0, bomb: 0 };
+    this.rand = GM.rng(seed === undefined ? Math.random() * 4294967296 : seed);
+    this.time = level.time + this.perks.extraTime;
+    this.money = 0; this.goldMoney = 0; this.collected = 0; this.diamonds = 0;
+    this.combo = 0; this.bestCombo = 0; this.comboBonus = 0;
+    this.phase = 'swing';            // swing | out | back
+    this.swingT = 0; this.angle = 0; this.len = 34; this.minLen = 34;
+    this.cargo = null; this.potionTime = 0; this.elapsed = 0;
+    this.over = false; this.result = null; this.events = [];
+    this.swingRate = Math.min(2.25, 1.45 + level.level * 0.05);
+  }
+  emit(type, data) { this.events.push(Object.assign({ type }, data)); }
+  drain() { const e = this.events; this.events = []; return e; }
+  tip(len, angle) {
+    const l = len === undefined ? this.len : len, a = angle === undefined ? this.angle : angle;
+    return { x: this.L.px + Math.sin(a) * l, y: this.L.py + Math.cos(a) * l };
+  }
+  get targetMet() { return this.money >= this.level.target; }
+  speedMult() {
+    // The tall phone mine has longer ropes, so it winds a little faster.
+    const tall = this.level.portrait ? 1.2 : 1;
+    return tall * (1 + this.perks.strength * 0.18 + this.perks.pullBonus) * (this.potionTime > 0 ? 1.8 : 1);
+  }
+  pullSpeed(o) {
+    if (!o) return GM.EMPTY_SPEED * (this.potionTime > 0 ? 1.4 : 1);
+    return Math.min(GM.EMPTY_SPEED, GM.PULL_SPEED / (1 + (o.weight - 1) * 0.62) * this.speedMult());
+  }
+  fire() {
+    if (this.over || this.phase !== 'swing') return false;
+    this.phase = 'out'; this.emit('fire'); return true;
+  }
+  useDynamite() {
+    if (this.over || !this.cargo || this.inv.dynamite < 1) return false;
+    this.inv.dynamite--;
+    const t = this.tip();
+    this.emit('explode', { x: t.x, y: t.y, r: 46, source: 'dynamite', item: this.cargo });
+    this.cargo = null; this.combo = 0;
+    return true;
+  }
+  usePotion() {
+    if (this.over || this.inv.potion < 1 || this.potionTime > 0) return false;
+    this.inv.potion--; this.potionTime = 12; this.emit('potion'); return true;
+  }
+  /* Bomb flies along the current aim and clears junk around the first thing in its path. */
+  useBomb() {
+    if (this.over || this.phase !== 'swing' || this.inv.bomb < 1) return false;
+    const hit = this.raycast(this.angle);
+    let p;
+    if (hit) p = { x: hit.obj.x, y: hit.obj.y };
+    else p = this.tip(Math.min(260, this.L.H - this.L.py - 60));
+    this.inv.bomb--;
+    const R = 165;
+    const gone = this.objects.filter(o => ['rock', 'junk', 'silver'].includes(GM.TYPES[o.type].kind) && Math.hypot(o.x - p.x, o.y - p.y) <= R + o.r);
+    this.objects = this.objects.filter(o => !gone.includes(o));
+    this.emit('explode', { x: p.x, y: p.y, r: R, source: 'bomb', destroyed: gone.length });
+    return true;
+  }
+  /* Nearest object on the aim line. Objects lying wholly behind `from` are ignored. */
+  raycast(angle, from) {
+    const sx = Math.sin(angle), sy = Math.cos(angle);
+    let best = null;
+    for (const o of this.objects) {
+      const dx = o.x - this.L.px, dy = o.y - this.L.py;
+      const along = dx * sx + dy * sy, perp = Math.abs(dx * sy - dy * sx), reach = o.r + 6;
+      if (along <= 0 || perp > reach) continue;
+      const d = along - Math.sqrt(reach * reach - perp * perp);
+      if (from !== undefined && d + o.r * 2 + 12 < from) continue;
+      if (!best || d < best.dist) best = { obj: o, dist: d };
+    }
+    return best;
+  }
+  explodeBarrel(barrel) {
+    const queue = [barrel];
+    this.objects = this.objects.filter(o => o !== barrel);
+    while (queue.length) {
+      const b = queue.shift(), R = 125;
+      const caught = this.objects.filter(o => Math.hypot(o.x - b.x, o.y - b.y) <= R + o.r * 0.5);
+      this.objects = this.objects.filter(o => !caught.includes(o));
+      caught.filter(o => o.type === 'barrel').forEach(o => queue.push(o));
+      this.emit('explode', { x: b.x, y: b.y, r: R, source: 'barrel', destroyed: caught.length });
+    }
+  }
+  resolveBag(o) {
+    const roll = this.rand(), luck = this.perks.luck;
+    if (roll < 0.14) { this.inv.dynamite++; return { value: 0, label: '+1 Dynamite' }; }
+    if (roll < 0.23) { this.inv.potion++; return { value: 0, label: '+1 Strength Potion' }; }
+    if (roll < 0.29 + luck * 0.04) { return { value: 2000, label: 'Rare diamond inside!', rare: true }; }
+    const v = 50 + Math.floor(this.rand() * (14 + luck * 7)) * 50;
+    return { value: v, label: 'Cash' };
+  }
+  deliver() {
+    const o = this.cargo; this.cargo = null;
+    const T = GM.TYPES[o.type];
+    let value = o.value, label = T.name, rare = o.type === 'rareDiamond';
+    if (o.type === 'bag') { const b = this.resolveBag(o); value = b.value; label = b.label; rare = !!b.rare; }
+    const valuable = value >= 100 || (o.type === 'bag' && value === 0);
+    let bonus = 0;
+    if (valuable) {
+      this.combo++;
+      this.bestCombo = Math.max(this.bestCombo, this.combo);
+      if (this.combo >= 2 && value > 0) bonus = Math.round(value * Math.min(0.5, (this.combo - 1) * 0.1) / 5) * 5;
+    } else this.combo = 0;
+    this.money += value + bonus; this.comboBonus += bonus;
+    if (T.kind === 'gold') this.goldMoney += value;
+    if (['diamond', 'rareDiamond', 'mole'].includes(o.type) || (o.type === 'bag' && rare)) this.diamonds++;
+    this.collected++;
+    this.emit('collect', { item: o, value, bonus, label, combo: this.combo, rare });
+  }
+  finish(reason) {
+    if (this.over) return;
+    this.over = true;
+    const won = this.level.bonus || this.targetMet;
+    const left = Math.max(0, Math.floor(this.time));
+    const cleared = !this.objects.some(o => o.value >= 100 || o.type === 'bag');
+    const bonuses = [];
+    if (won && !this.level.bonus && left > 0 && reason !== 'time') bonuses.push({ name: 'Time bonus', value: left * 10 });
+    if (won && cleared) bonuses.push({ name: 'Clean sweep', value: 750 });
+    if (won && !this.level.bonus && this.money >= this.level.target * 1.5) bonuses.push({ name: 'Over-achiever', value: 250 });
+    this.result = {
+      won, reason, level: this.level.level, bonusLevel: this.level.bonus, money: this.money, target: this.level.target,
+      timeLeft: left, bonuses, bonusTotal: bonuses.reduce((s, b) => s + b.value, 0),
+      collected: this.collected, goldMoney: this.goldMoney, diamonds: this.diamonds, bestCombo: this.bestCombo, comboBonus: this.comboBonus
+    };
+    this.emit('end', { result: this.result });
+  }
+  update(dt) {
+    if (this.over) return;
+    this.elapsed += dt;
+    this.time -= dt;
+    if (this.potionTime > 0) this.potionTime = Math.max(0, this.potionTime - dt);
+    for (const o of this.objects) {
+      if (!o.vx) continue;
+      const nx = o.x + o.vx * dt;
+      const limit = Math.tan(GM.MAX_ANGLE - 0.08) * (o.y - this.L.py);
+      if (nx < Math.max(o.r + 8, this.L.px - limit) || nx > Math.min(this.L.W - o.r - 8, this.L.px + limit)) o.vx = -o.vx;
+      else o.x = nx;
+    }
+    if (this.time <= 0) { this.time = 0; this.finish('time'); return; }
+
+    if (this.phase === 'swing') {
+      this.swingT += dt * this.swingRate;
+      this.angle = Math.sin(this.swingT) * GM.MAX_ANGLE;
+    } else if (this.phase === 'out') {
+      const prev = this.len;
+      this.len += GM.EXTEND_SPEED * (this.potionTime > 0 ? 1.3 : 1) * dt;
+      // Swept test: nothing can be skipped over however large the time step is.
+      const hit = this.raycast(this.angle, prev);
+      if (hit && hit.dist <= this.len) {
+        const o = hit.obj;
+        this.len = Math.max(this.minLen, hit.dist);
+        this.phase = 'back';
+        if (o.type === 'barrel') { this.explodeBarrel(o); this.combo = 0; }
+        else {
+          this.objects = this.objects.filter(x => x !== o);
+          o.hidden = false; o.vx = 0; this.cargo = o;
+          this.emit('grab', { item: o });
+        }
+        return;
+      }
+      const t = this.tip();
+      if (t.x <= 4 || t.x >= this.L.W - 4 || t.y >= this.L.H - 4) { this.phase = 'back'; this.emit('wall'); }
+    } else {
+      this.len -= this.pullSpeed(this.cargo) * dt;
+      if (this.len <= this.minLen) {
+        this.len = this.minLen; this.phase = 'swing';
+        if (this.cargo) this.deliver(); else this.combo = 0;
+        if (!this.objects.length && !this.cargo) this.finish('cleared');
+      }
+    }
+  }
+};
+
+if (typeof module !== 'undefined') module.exports = GM;
+
+/* ===== profile.js : economy, shop, progression, achievements and saving. No DOM. ===== */
+GM.SHOP = [
+  { id: 'dynamite', name: 'Dynamite', kind: 'item', prices: [300], max: 9, desc: 'Blow up whatever is on your claw so it comes back fast. Key: D' },
+  { id: 'strength', name: 'Strength Upgrade', kind: 'upgrade', prices: [1000, 3000, 7000, 14000, 25000], max: 5, desc: 'Permanent: pull loads 18% faster per level.' },
+  { id: 'luck', name: 'Lucky Charm', kind: 'upgrade', prices: [1500, 6000, 18000], max: 3, desc: 'Permanent: fewer rocks, more treasure, richer mystery bags.' },
+  { id: 'detector', name: 'Diamond Detector', kind: 'upgrade', prices: [1200, 4000, 12000], max: 3, desc: 'Permanent: highlights diamonds and gems near your aim. Level 3 shows all of them.' },
+  { id: 'extraTime', name: 'Extra Time', kind: 'item', prices: [500], max: 2, desc: 'Adds 15 seconds to the next level.' },
+  { id: 'potion', name: 'Strength Potion', kind: 'item', prices: [450], max: 9, desc: '12 seconds of much faster mining. Key: S' },
+  { id: 'bomb', name: 'Bomb', kind: 'item', prices: [600], max: 9, desc: 'Thrown along your aim: clears rocks, silver and junk nearby. Key: B' }
+];
+
+GM.CHARACTERS = [
+  { id: 'pete', name: 'Old Pete', perk: 'A steady veteran. No perk.', how: 'Available from the start', test: () => true },
+  { id: 'dana', name: 'Dynamite Dana', perk: 'Starts each run with 2 dynamite.', how: 'Reach level 4', test: p => p.stats.highestLevel >= 4 },
+  { id: 'lou', name: 'Lucky Lou', perk: '+1 luck on every level.', how: 'Collect 10 diamonds', test: p => p.stats.diamonds >= 10 },
+  { id: 'ike', name: 'Iron Ike', perk: 'Pulls 15% faster.', how: 'Earn $25,000 in total', test: p => p.stats.lifetime >= 25000 }
+];
+
+GM.ACHIEVEMENTS = [
+  { id: 'first', name: 'First Strike', desc: 'Collect your first object', test: (p) => p.stats.objects >= 1 },
+  { id: 'hundred', name: 'Hoarder', desc: 'Collect 100 objects', test: p => p.stats.objects >= 100 },
+  { id: 'diamond', name: 'Sparkle', desc: 'Collect a diamond', test: p => p.stats.diamonds >= 1 },
+  { id: 'rare', name: 'Once in a Lifetime', desc: 'Find a rare diamond', test: p => p.stats.rare >= 1 },
+  { id: 'giant', name: 'Heavy Lifter', desc: 'Haul up a giant nugget', test: p => p.stats.giants >= 1 },
+  { id: 'chest', name: 'Treasure Hunter', desc: 'Dig up a treasure chest', test: p => p.stats.chests >= 1 },
+  { id: 'combo', name: 'On a Roll', desc: 'Reach a x5 combo', test: p => p.stats.bestCombo >= 5 },
+  { id: 'l5', name: 'Prospector', desc: 'Reach level 5', test: p => p.stats.highestLevel >= 5 },
+  { id: 'l10', name: 'Mine Boss', desc: 'Reach level 10', test: p => p.stats.highestLevel >= 10 },
+  { id: 'l15', name: 'Gold Rush Legend', desc: 'Complete level 15', test: p => p.stats.levelsWon15 >= 1 },
+  { id: 'rich', name: 'Tycoon', desc: 'Earn $50,000 in total', test: p => p.stats.lifetime >= 50000 },
+  { id: 'shopper', name: 'Well Equipped', desc: 'Buy 5 things in the shop', test: p => p.stats.purchases >= 5 }
+];
+
+GM.defaultProfile = () => ({
+  version: 1, savedAt: 0,
+  stats: { lifetime: 0, highestLevel: 1, objects: 0, bestScore: 0, diamonds: 0, rare: 0, giants: 0, chests: 0, bestCombo: 0, purchases: 0, levelsWon15: 0 },
+  highScores: [], achievements: {}, character: 'pete',
+  daily: { last: '', streak: 0 }, gift: { cash: 0, dynamite: 0 },
+  settings: { music: true, sfx: true, volume: 0.7, shake: true },
+  run: null
+});
+
+/* Accept anything from storage and return a safe, complete profile. */
+GM.sanitize = function (raw) {
+  const d = GM.defaultProfile();
+  if (!raw || typeof raw !== 'object') return d;
+  const num = (v, def, lo, hi) => (typeof v === 'number' && isFinite(v)) ? Math.min(hi === undefined ? 1e12 : hi, Math.max(lo === undefined ? 0 : lo, v)) : def;
+  d.savedAt = num(raw.savedAt, 0, 0, 1e15);
+  for (const k in d.stats) d.stats[k] = Math.floor(num(raw.stats && raw.stats[k], d.stats[k]));
+  if (Array.isArray(raw.highScores)) {
+    d.highScores = raw.highScores.filter(h => h && typeof h.score === 'number' && isFinite(h.score))
+      .map(h => ({ score: Math.floor(num(h.score, 0)), level: Math.floor(num(h.level, 1, 1, 9999)), date: String(h.date || '').slice(0, 10).replace(/[^0-9-]/g, ''), id: num(h.id, 0, 0, 1e15) }))
+      .sort((a, b) => b.score - a.score).slice(0, 10);
+  }
+  if (raw.achievements && typeof raw.achievements === 'object') for (const a of GM.ACHIEVEMENTS) if (raw.achievements[a.id]) d.achievements[a.id] = true;
+  if (GM.CHARACTERS.some(c => c.id === raw.character)) d.character = raw.character;
+  if (raw.daily) d.daily = { last: String(raw.daily.last || ''), streak: Math.floor(num(raw.daily.streak, 0)) };
+  if (raw.gift) d.gift = { cash: Math.floor(num(raw.gift.cash, 0)), dynamite: Math.floor(num(raw.gift.dynamite, 0, 0, 9)) };
+  if (raw.settings) {
+    for (const k of ['music', 'sfx', 'shake']) if (typeof raw.settings[k] === 'boolean') d.settings[k] = raw.settings[k];
+    d.settings.volume = num(raw.settings.volume, 0.7, 0, 1);
+  }
+  const r = raw.run;
+  if (r && typeof r === 'object' && typeof r.level === 'number') {
+    const run = GM.newRun(d);
+    run.level = Math.floor(num(r.level, 1, 1, 9999));
+    for (const k of ['wallet', 'score', 'goldTotal', 'levelsDone', 'objects']) run[k] = Math.floor(num(r[k], 0));
+    for (const it of GM.SHOP) {
+      const bag = it.kind === 'item' ? run.inv : run.up;
+      const src = it.kind === 'item' ? r.inv : r.up;
+      bag[it.id] = Math.floor(num(src && src[it.id], 0, 0, it.max));
+    }
+    run.atShop = !!r.atShop;
+    run.lastBonus = !!r.lastBonus;
+    run.bonusPending = !!r.bonusPending;
+    d.run = run;
+  }
+  return d;
+};
+
+GM.newRun = function (profile) {
+  const run = {
+    level: 1, wallet: 0, score: 0, goldTotal: 0, levelsDone: 0, objects: 0,
+    inv: { dynamite: 1, potion: 0, bomb: 0, extraTime: 0 },
+    up: { strength: 0, luck: 0, detector: 0 }, atShop: false, lastBonus: false, bonusPending: false
+  };
+  if (profile && profile.character === 'dana') run.inv.dynamite += 2;
+  return run;
+};
+
+GM.applyGift = function (profile) {
+  if (!profile.run) return;
+  profile.run.wallet += profile.gift.cash;
+  profile.run.inv.dynamite = Math.min(9, profile.run.inv.dynamite + profile.gift.dynamite);
+  profile.gift = { cash: 0, dynamite: 0 };
+};
+
+GM.price = function (run, id) {
+  const it = GM.SHOP.find(s => s.id === id);
+  const owned = it.kind === 'item' ? run.inv[id] : run.up[id];
+  if (owned >= it.max) return null;
+  return it.kind === 'item' ? it.prices[0] : it.prices[owned];
+};
+
+GM.buy = function (profile, id) {
+  const run = profile.run;
+  if (!run) return false;
+  const price = GM.price(run, id);
+  if (price === null || run.wallet < price) return false;
+  const it = GM.SHOP.find(s => s.id === id);
+  run.wallet -= price;
+  if (it.kind === 'item') run.inv[id]++; else run.up[id]++;
+  profile.stats.purchases++;
+  return true;
+};
+
+GM.perksFor = function (profile) {
+  const run = profile.run, c = profile.character;
+  return {
+    strength: run.up.strength,
+    luck: Math.min(3, run.up.luck + (c === 'lou' ? 1 : 0)),
+    detector: run.up.detector,
+    pullBonus: c === 'ike' ? 0.15 : 0,
+    extraTime: run.bonusPending ? 0 : run.inv.extraTime * 15
+  };
+};
+
+GM.recordCollect = function (profile, ev) {
+  const s = profile.stats;
+  s.objects++;
+  s.lifetime += ev.value + ev.bonus;
+  const t = ev.item.type;
+  if (t === 'diamond' || t === 'mole' || t === 'rareDiamond' || (t === 'bag' && ev.rare)) s.diamonds++;
+  if (ev.rare) s.rare++;
+  if (t === 'giantGold') s.giants++;
+  if (t === 'chest') s.chests++;
+  s.bestCombo = Math.max(s.bestCombo, ev.combo);
+};
+
+GM.checkAchievements = function (profile) {
+  const fresh = [];
+  for (const a of GM.ACHIEVEMENTS) if (!profile.achievements[a.id] && a.test(profile)) { profile.achievements[a.id] = true; fresh.push(a); }
+  return fresh;
+};
+
+GM.addHighScore = function (profile, score, level, date, id) {
+  if (score <= 0) return -1;
+  const entry = { score, level, date, id };
+  profile.highScores.push(entry);
+  profile.highScores.sort((a, b) => b.score - a.score);
+  profile.highScores = profile.highScores.slice(0, 10);
+  profile.stats.bestScore = Math.max(profile.stats.bestScore, score);
+  return profile.highScores.indexOf(entry);
+};
+
+/* Money from a finished level goes to the wallet and the score. Returns true if the run continues. */
+GM.settleLevel = function (profile, result, rand) {
+  const run = profile.run;
+  if (!result.bonusLevel) run.inv.extraTime = 0;
+  run.objects += result.collected;
+  const earned = result.money + result.bonusTotal;
+  run.score += earned;
+  run.goldTotal += result.goldMoney;
+  profile.stats.lifetime += result.bonusTotal;
+  profile.stats.bestScore = Math.max(profile.stats.bestScore, run.score);
+  if (!result.won) return false;
+  run.wallet += earned;
+  if (result.bonusLevel) { run.lastBonus = true; run.bonusPending = false; }
+  else {
+    run.levelsDone++;
+    if (result.level === 15) profile.stats.levelsWon15++;
+    run.level++;
+    run.bonusPending = !run.lastBonus && run.level > 2 && (rand || Math.random)() < 0.2;
+    run.lastBonus = false;
+  }
+  profile.stats.highestLevel = Math.max(profile.stats.highestLevel, run.level);
+  return true;
+};
+
+GM.dayString = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+
+GM.dailyAvailable = (profile, now) => GM.dayString(now) > profile.daily.last;
+
+GM.claimDaily = function (profile, now) {
+  if (!GM.dailyAvailable(profile, now)) return null;
+  const y = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  profile.daily.streak = profile.daily.last === GM.dayString(y) ? profile.daily.streak + 1 : 1;
+  profile.daily.last = GM.dayString(now);
+  const day = Math.min(7, profile.daily.streak);
+  const reward = { cash: 200 + day * 100, dynamite: day >= 3 ? 1 : 0, streak: profile.daily.streak };
+  profile.gift.cash += reward.cash;
+  profile.gift.dynamite = Math.min(9, profile.gift.dynamite + reward.dynamite);
+  GM.applyGift(profile);
+  return reward;
+};
+
+/* ===== audio.js : every sound is synthesised with WebAudio, so there are no asset files. ===== */
+GM.Audio = {
+  ctx: null, master: null, musicGain: null, sfxGain: null, settings: { music: true, sfx: true, volume: 0.7 },
+  timer: null, step: 0, next: 0, noiseBuf: null, log: [],
+
+  unlock() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!this.ctx) {
+      this.ctx = new AC();
+      this.master = this.ctx.createGain(); this.master.connect(this.ctx.destination);
+      this.musicGain = this.ctx.createGain(); this.musicGain.connect(this.master);
+      this.sfxGain = this.ctx.createGain(); this.sfxGain.connect(this.master);
+      const n = this.ctx.sampleRate;
+      this.noiseBuf = this.ctx.createBuffer(1, n, n);
+      const d = this.noiseBuf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      this.apply(this.settings);
+      this.next = this.ctx.currentTime + 0.1;
+      this.timer = setInterval(() => this.schedule(), 80);
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+  },
+  apply(s) {
+    this.settings = s;
+    if (!this.ctx) return;
+    this.master.gain.value = s.volume;
+    this.musicGain.gain.value = s.music ? 0.22 : 0;
+    this.sfxGain.gain.value = s.sfx ? 0.55 : 0;
+  },
+  tone(freq, dur, type, vol, when, slide, bus) {
+    if (!this.ctx) return;
+    const t = when || this.ctx.currentTime;
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type || 'square';
+    o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.3, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(bus || this.sfxGain);
+    o.start(t); o.stop(t + dur + 0.02);
+  },
+  noise(dur, vol, freq, when, bus) {
+    if (!this.ctx) return;
+    const t = when || this.ctx.currentTime;
+    const s = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+    s.buffer = this.noiseBuf; f.type = 'lowpass'; f.frequency.value = freq;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(bus || this.sfxGain);
+    s.start(t); s.stop(t + dur);
+  },
+  play(name) {
+    this.log.push(name); if (this.log.length > 60) this.log.shift();
+    if (!this.ctx || !this.settings.sfx) return;
+    const t = this.ctx.currentTime;
+    const seq = (notes, gap, type, vol, len) => notes.forEach((n, i) => this.tone(n, len || 0.14, type, vol, t + i * gap));
+    switch (name) {
+      case 'release': this.tone(520, 0.22, 'sawtooth', 0.18, t, 150); break;
+      case 'rope': this.noise(0.045, 0.18, 2200); this.tone(120, 0.04, 'square', 0.07); break;
+      case 'grab': this.tone(190, 0.1, 'square', 0.25, t, 90); break;
+      case 'gold': seq([784, 988, 1319], 0.07, 'square', 0.2); break;
+      case 'diamond': seq([1319, 1661, 1976, 2637], 0.06, 'triangle', 0.35, 0.25); break;
+      case 'junk': this.tone(180, 0.18, 'triangle', 0.3, t, 110); break;
+      case 'explosion': this.noise(0.7, 0.9, 900); this.tone(95, 0.5, 'sine', 0.6, t, 30); break;
+      case 'win': seq([523, 659, 784, 1047, 784, 1047], 0.12, 'square', 0.22, 0.2); break;
+      case 'lose': seq([392, 330, 262, 196], 0.24, 'sawtooth', 0.18, 0.32); break;
+      case 'click': this.tone(660, 0.06, 'square', 0.16, t, 880); break;
+      case 'buy': seq([880, 1175], 0.08, 'square', 0.2); break;
+      case 'deny': this.tone(140, 0.16, 'square', 0.2); break;
+      case 'potion': seq([330, 415, 523, 659], 0.05, 'triangle', 0.3); break;
+      case 'tick': this.tone(1000, 0.05, 'square', 0.14); break;
+      case 'badge': seq([659, 880, 1109], 0.1, 'triangle', 0.3, 0.3); break;
+    }
+  },
+  /* A 16-step western shuffle, scheduled slightly ahead of the clock. */
+  schedule() {
+    const c = this.ctx;
+    if (!c || c.state !== 'running') return;
+    if (this.next < c.currentTime) this.next = c.currentTime + 0.05;
+    const beat = 0.155;
+    const roots = [110, 110, 146.8, 110, 164.8, 146.8, 110, 164.8];
+    const lead = [0, 4, 7, 9, 7, 4, 0, -5, 0, 4, 7, 12, 9, 7, 4, 2];
+    while (this.next < c.currentTime + 0.25) {
+      const s = this.step % 16, bar = Math.floor(this.step / 16) % 8, root = roots[bar];
+      if (this.settings.music) {
+        if (s % 4 === 0) this.tone(root, beat * 1.8, 'triangle', 0.55, this.next, null, this.musicGain);
+        if (s % 4 === 2) this.tone(root * 1.5, beat * 1.4, 'triangle', 0.4, this.next, null, this.musicGain);
+        if (s % 2 === 0 && (bar % 4 !== 3 || s < 12)) this.tone(root * 4 * Math.pow(2, lead[(s + bar * 2) % 16] / 12), beat * 1.1, 'square', 0.09, this.next, null, this.musicGain);
+        if (s % 2 === 1) this.noise(0.04, 0.12, 7000, this.next, this.musicGain);
+      }
+      this.next += beat; this.step++;
+    }
+  }
+};
+
+/* ===== art.js : all game graphics are drawn here with the Canvas API. ===== */
+GM.Art = (function () {
+  const TAU = Math.PI * 2;
+  const cache = new Map();
+
+  function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+  function poly(g, pts) { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); }
+  function blob(rand, r, n, jag) {
+    const pts = [];
+    for (let i = 0; i < n; i++) { const a = i / n * TAU, k = r * (1 - jag + rand() * jag * 1.6); pts.push([Math.cos(a) * k, Math.sin(a) * k * 0.9]); }
+    return pts;
+  }
+  function ellipse(g, x, y, rx, ry, fill, rot) { g.beginPath(); g.ellipse(x, y, rx, ry, rot || 0, 0, TAU); g.fillStyle = fill; g.fill(); }
+
+  function nugget(g, r, rand, cols) {
+    const pts = blob(rand, r, 13, 0.16);
+    const grd = g.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.08, 0, 0, r * 1.15);
+    grd.addColorStop(0, cols[0]); grd.addColorStop(0.35, cols[1]); grd.addColorStop(0.75, cols[2]); grd.addColorStop(1, cols[3]);
+    poly(g, pts); g.fillStyle = grd; g.fill(); g.lineWidth = 2; g.strokeStyle = cols[3]; g.stroke();
+    g.save(); poly(g, pts); g.clip();
+    for (let i = 0; i < 7 + r / 5; i++) {
+      const x = (rand() - 0.5) * r * 1.6, y = (rand() - 0.5) * r * 1.4, s = r * (0.1 + rand() * 0.18);
+      ellipse(g, x + s * 0.25, y + s * 0.3, s, s * 0.7, 'rgba(90,45,0,.28)', rand() * 3);
+      ellipse(g, x, y, s * 0.85, s * 0.6, rand() < 0.5 ? cols[1] : cols[0], rand() * 3);
+    }
+    g.restore();
+    ellipse(g, -r * 0.38, -r * 0.42, r * 0.2, r * 0.11, 'rgba(255,255,255,.85)', -0.6);
+  }
+
+  function gem(g, r, c) {
+    const top = [[-r * 0.55, -r * 0.75], [r * 0.55, -r * 0.75]], mid = [[-r * 1.05, -r * 0.2], [-r * 0.35, -r * 0.2], [r * 0.35, -r * 0.2], [r * 1.05, -r * 0.2]], bot = [0, r];
+    const face = (pts, col) => { poly(g, pts); g.fillStyle = col; g.fill(); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1; g.stroke(); };
+    face([top[0], top[1], mid[2], mid[1]], c[0]);
+    face([top[0], mid[1], mid[0]], c[1]); face([top[1], mid[3], mid[2]], c[2]);
+    face([mid[0], mid[1], bot], c[2]); face([mid[1], mid[2], bot], c[1]); face([mid[2], mid[3], bot], c[3]);
+    ellipse(g, -r * 0.2, -r * 0.5, r * 0.2, r * 0.09, '#fff', -0.3);
+  }
+
+  function rock(g, r, rand) {
+    const pts = blob(rand, r, 10, 0.15);
+    const grd = g.createLinearGradient(-r, -r, r, r);
+    grd.addColorStop(0, '#b8aea4'); grd.addColorStop(0.5, '#7d736b'); grd.addColorStop(1, '#47403b');
+    poly(g, pts); g.fillStyle = grd; g.fill(); g.strokeStyle = '#332e2a'; g.lineWidth = 2; g.stroke();
+    g.save(); poly(g, pts); g.clip();
+    for (let i = 0; i < 40; i++) ellipse(g, (rand() - 0.5) * 2 * r, (rand() - 0.5) * 2 * r, 1 + rand() * 2, 1 + rand(), rand() < 0.5 ? 'rgba(255,255,255,.22)' : 'rgba(0,0,0,.28)');
+    g.strokeStyle = 'rgba(30,25,20,.6)'; g.lineWidth = 1.4;
+    for (let i = 0; i < 3; i++) {
+      let x = (rand() - 0.5) * r, y = -r * 0.8 + rand() * r * 0.4; g.beginPath(); g.moveTo(x, y);
+      for (let j = 0; j < 4; j++) { x += (rand() - 0.5) * r * 0.55; y += r * 0.28; g.lineTo(x, y); }
+      g.stroke();
+    }
+    g.restore();
+  }
+
+  function bag(g, r) {
+    const grd = g.createRadialGradient(-r * 0.3, 0, 2, 0, r * 0.2, r * 1.2);
+    grd.addColorStop(0, '#e8c48a'); grd.addColorStop(1, '#8a5a2b');
+    g.beginPath(); g.moveTo(-r * 0.3, -r * 0.5);
+    g.bezierCurveTo(-r * 1.35, 0, -r * 1.05, r, 0, r); g.bezierCurveTo(r * 1.05, r, r * 1.35, 0, r * 0.3, -r * 0.5); g.closePath();
+    g.fillStyle = grd; g.fill(); g.strokeStyle = '#5a3716'; g.lineWidth = 2; g.stroke();
+    poly(g, [[-r * 0.3, -r * 0.55], [-r * 0.6, -r], [-r * 0.15, -r * 0.82], [0, -r * 1.05], [r * 0.2, -r * 0.82], [r * 0.6, -r], [r * 0.3, -r * 0.55]]);
+    g.fillStyle = '#c99b5e'; g.fill(); g.stroke();
+    g.fillStyle = '#c0392b'; g.fillRect(-r * 0.38, -r * 0.62, r * 0.76, r * 0.17);
+    g.font = '900 ' + Math.round(r * 1.05) + 'px Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineWidth = 3; g.strokeStyle = '#4a2a0c'; g.strokeText('?', 0, r * 0.28); g.fillStyle = '#ffe37a'; g.fillText('?', 0, r * 0.28);
+  }
+
+  function barrel(g, r) {
+    const w = r * 0.82, h = r;
+    const grd = g.createLinearGradient(-w, 0, w, 0);
+    grd.addColorStop(0, '#6d1a0e'); grd.addColorStop(0.35, '#e0462b'); grd.addColorStop(1, '#6d1a0e');
+    g.beginPath(); g.moveTo(-w * 0.8, -h); g.quadraticCurveTo(-w * 1.25, 0, -w * 0.8, h); g.lineTo(w * 0.8, h); g.quadraticCurveTo(w * 1.25, 0, w * 0.8, -h); g.closePath();
+    g.fillStyle = grd; g.fill(); g.strokeStyle = '#3b0d06'; g.lineWidth = 2; g.stroke();
+    g.fillStyle = '#3c3c44'; g.fillRect(-w * 0.95, -h * 0.68, w * 1.9, h * 0.16); g.fillRect(-w * 0.95, h * 0.52, w * 1.9, h * 0.16);
+    g.fillStyle = '#ffd84d'; g.fillRect(-w * 0.9, -h * 0.28, w * 1.8, h * 0.56);
+    g.fillStyle = '#4a1005'; g.font = '900 ' + Math.round(r * 0.52) + 'px Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('TNT', 0, 1);
+  }
+
+  function chest(g, r) {
+    const w = r * 1.05, h = r * 0.75;
+    g.lineWidth = 2; g.strokeStyle = '#3a1d08';
+    const wood = g.createLinearGradient(0, -r, 0, r); wood.addColorStop(0, '#b06a2c'); wood.addColorStop(1, '#5c300f');
+    g.fillStyle = wood;
+    g.beginPath(); g.moveTo(-w, -h * 0.15); g.quadraticCurveTo(-w, -h * 1.15, 0, -h * 1.15); g.quadraticCurveTo(w, -h * 1.15, w, -h * 0.15); g.closePath(); g.fill(); g.stroke();
+    g.fillRect(-w, -h * 0.15, w * 2, h * 1.1); g.strokeRect(-w, -h * 0.15, w * 2, h * 1.1);
+    g.fillStyle = '#f4c430';
+    g.fillRect(-w, -h * 0.2, w * 2, h * 0.17);
+    for (const x of [-w * 0.72, w * 0.55]) g.fillRect(x, -h, w * 0.17, h * 1.95);
+    g.fillRect(-w * 0.18, -h * 0.2, w * 0.36, h * 0.5); ellipse(g, 0, h * 0.02, 3, 3, '#3a1d08');
+  }
+
+  function bone(g, r) {
+    g.rotate(-0.5); g.fillStyle = '#efe6cf'; g.strokeStyle = '#8d7f5f'; g.lineWidth = 2;
+    for (const s of [-1, 1]) for (const t of [-1, 1]) { g.beginPath(); g.arc(s * r * 0.75, t * r * 0.2, r * 0.27, 0, TAU); g.fill(); g.stroke(); }
+    g.fillRect(-r * 0.75, -r * 0.2, r * 1.5, r * 0.4);
+  }
+
+  function skull(g, r) {
+    g.fillStyle = '#e9e0c9'; g.strokeStyle = '#7d7052'; g.lineWidth = 2;
+    g.beginPath(); g.arc(0, -r * 0.15, r * 0.82, Math.PI * 0.82, Math.PI * 2.18); g.lineTo(r * 0.42, r * 0.85); g.lineTo(-r * 0.42, r * 0.85); g.closePath(); g.fill(); g.stroke();
+    ellipse(g, -r * 0.33, -r * 0.1, r * 0.23, r * 0.27, '#3b2f20'); ellipse(g, r * 0.33, -r * 0.1, r * 0.23, r * 0.27, '#3b2f20');
+    poly(g, [[0, r * 0.18], [-r * 0.12, r * 0.42], [r * 0.12, r * 0.42]]); g.fillStyle = '#3b2f20'; g.fill();
+    g.beginPath(); for (const x of [-0.2, 0, 0.2]) { g.moveTo(r * x, r * 0.6); g.lineTo(r * x, r * 0.85); } g.stroke();
+  }
+
+  function mole(g, r) {
+    ellipse(g, 0, 2, r * 1.15, r * 0.75, '#6b4a3a'); ellipse(g, r * 0.95, 4, r * 0.38, r * 0.3, '#7d5a48');
+    ellipse(g, r * 1.28, 4, r * 0.14, r * 0.13, '#f29ba4'); ellipse(g, r * 0.8, -3, 2.6, 2.6, '#120b07');
+    for (const x of [-0.6, 0.35]) ellipse(g, r * x, r * 0.75, r * 0.26, r * 0.16, '#f2b5a0');
+    g.save(); g.translate(-r * 0.15, -r * 0.65); gem(g, r * 0.55, ['#e8fbff', '#8fe3ff', '#b9f0ff', '#4cc4ee']); g.restore();
+  }
+
+  function draw(g, o) {
+    const rand = GM.rng(o.seed || 7), r = o.r;
+    switch (o.type) {
+      case 'smallGold': case 'medGold': case 'largeGold': case 'giantGold': nugget(g, r, rand, ['#fff6b0', '#ffd42a', '#e09400', '#8a5200']); break;
+      case 'silver': nugget(g, r, rand, ['#ffffff', '#d6dee6', '#8f9cab', '#4e5866']); break;
+      case 'diamond': gem(g, r, ['#f1fdff', '#9fe8ff', '#c6f3ff', '#4ab8e6']); break;
+      case 'emerald': gem(g, r, ['#d8ffe6', '#3fe08a', '#7df2b2', '#0d8f4f']); break;
+      case 'ruby': gem(g, r, ['#ffe0e6', '#ff4d6d', '#ff8499', '#a80f30']); break;
+      case 'rareDiamond': gem(g, r, ['#fff0fd', '#ff8ae0', '#ffc2f0', '#a43ec9']); break;
+      case 'rock': rock(g, r, rand); break;
+      case 'bag': bag(g, r); break;
+      case 'barrel': barrel(g, r); break;
+      case 'chest': chest(g, r); break;
+      case 'bone': bone(g, r); break;
+      case 'skull': skull(g, r); break;
+      case 'mole': mole(g, r); break;
+    }
+  }
+
+  /* Cached sprite at 2x resolution. */
+  function sprite(o) {
+    const key = o.type + ':' + o.seed + ':' + o.r.toFixed(1);
+    let c = cache.get(key);
+    if (!c) {
+      const s = Math.ceil(o.r * 3.2);
+      c = canvas(s * 2, s * 2);
+      const g = c.getContext('2d'); g.scale(2, 2); g.translate(s / 2, s / 2); draw(g, o);
+      if (cache.size > 600) cache.clear();
+      cache.set(key, c);
+    }
+    return c;
+  }
+
+  function sparkle(g, x, y, s, a) {
+    g.save(); g.globalAlpha = a; g.translate(x, y); g.fillStyle = '#fff';
+    poly(g, [[0, -s], [s * 0.2, -s * 0.2], [s, 0], [s * 0.2, s * 0.2], [0, s], [-s * 0.2, s * 0.2], [-s, 0], [-s * 0.2, -s * 0.2]]);
+    g.fill(); g.restore();
+  }
+
+  function object(g, o, t, x, y, inClaw) {
+    x = x === undefined ? o.x : x; y = y === undefined ? o.y : y;
+    const s = Math.ceil(o.r * 3.2);
+    if (o.hidden && !inClaw) {            // buried chest: only a mound and a glint
+      ellipse(g, x, y + 6, o.r * 1.05, o.r * 0.7, 'rgba(60,32,10,.55)');
+      ellipse(g, x, y + 2, o.r * 0.8, o.r * 0.45, 'rgba(120,75,35,.8)');
+      g.fillStyle = '#f4c430'; g.fillRect(x - 6, y - 8, 12, 5);
+      sparkle(g, x + 7, y - 8, 7, Math.max(0, Math.sin(t * 3 + o.seed)));
+      return;
+    }
+    g.save(); g.translate(x, y);
+    if (o.type === 'mole') { if (o.vx < 0) g.scale(-1, 1); g.translate(0, inClaw ? 0 : Math.sin(t * 12) * 1.5); }
+    g.drawImage(sprite(o), -s / 2, -s / 2, s, s);
+    g.restore();
+    const kind = GM.TYPES[o.type].kind;
+    if (kind === 'gem') { sparkle(g, x + o.r * 0.6, y - o.r * 0.6, 8, Math.max(0, Math.sin(t * 4 + o.seed % 7))); sparkle(g, x - o.r * 0.7, y + o.r * 0.1, 5, Math.max(0, Math.sin(t * 3 + o.seed % 5))); }
+    else if (kind === 'gold') sparkle(g, x - o.r * 0.45, y - o.r * 0.45, 4 + o.r * 0.14, Math.max(0, Math.sin(t * 2 + o.seed % 11) - 0.6) * 2.4);
+    else if (o.type === 'barrel' && !inClaw) sparkle(g, x + 4, y - o.r - 3, 6, 0.5 + 0.5 * Math.sin(t * 9 + o.seed));
+  }
+
+  const THEMES = {
+    desert: { sky: ['#4aa8e8', '#bfe6fb'], far: '#d99a5b', near: '#b9713a', ground: '#e0a44c', soil: ['#a9672f', '#8a4f22', '#6b3a18', '#4c2810'], sun: '#fff1a8', cloud: 'rgba(255,255,255,.92)' },
+    canyon: { sky: ['#f08a4b', '#ffd7a1'], far: '#b8503a', near: '#8c3326', ground: '#cf6b38', soil: ['#9c4426', '#7e331d', '#602516', '#43180f'], sun: '#ffe08a', cloud: 'rgba(255,238,220,.85)' },
+    frost: { sky: ['#5d8fd6', '#d9ecff'], far: '#9db9d8', near: '#6b8bb3', ground: '#eef6ff', soil: ['#7f6a62', '#66544f', '#4d3f3d', '#362c2d'], sun: '#ffffff', cloud: 'rgba(255,255,255,.95)' },
+    night: { sky: ['#0b1036', '#44357a'], far: '#2c2457', near: '#1b1640', ground: '#8a6a58', soil: ['#5a3a4a', '#472c3e', '#342033', '#221527'], sun: '#e9edff', cloud: 'rgba(170,170,220,.35)' },
+    lava: { sky: ['#3b0d12', '#c2451f'], far: '#4a1a1a', near: '#2b0f10', ground: '#5b3028', soil: ['#46201a', '#351712', '#27100e', '#1a0a09'], sun: '#ff9b3d', cloud: 'rgba(90,50,50,.6)' }
+  };
+
+  function background(L, envId, scale) {
+    const th = THEMES[envId], c = canvas(Math.round(L.W * scale), Math.round(L.H * scale)), g = c.getContext('2d');
+    g.scale(scale, scale);
+    const rand = GM.rng(envId.length * 977 + L.W);
+    let grd = g.createLinearGradient(0, 0, 0, L.ground); grd.addColorStop(0, th.sky[0]); grd.addColorStop(1, th.sky[1]);
+    g.fillStyle = grd; g.fillRect(0, 0, L.W, L.ground);
+    if (envId === 'night') for (let i = 0; i < 70; i++) ellipse(g, rand() * L.W, rand() * L.ground * 0.8, rand() * 1.3, rand() * 1.3, '#fff');
+    ellipse(g, L.W * 0.87, 42, 36, 36, 'rgba(255,255,220,.22)'); ellipse(g, L.W * 0.87, 42, 23, 23, th.sun);
+    const range = (col, base, amp, step) => {
+      g.fillStyle = col; g.beginPath(); g.moveTo(0, L.ground);
+      for (let x = 0; x <= L.W + step; x += step) { const h = base + rand() * amp; g.lineTo(x - step * 0.25, L.ground - h); g.lineTo(x + step * 0.2, L.ground - h); g.lineTo(x + step * 0.55, L.ground - h * 0.45); }
+      g.lineTo(L.W + step, L.ground); g.fill();
+    };
+    range(th.far, 40, 50, 130); range(th.near, 14, 34, 90);
+    // soil layers
+    const depth = L.H - L.ground;
+    th.soil.forEach((col, i) => {
+      g.fillStyle = col; g.beginPath(); const y0 = L.ground + depth * i / 4;
+      g.moveTo(0, L.H); g.lineTo(0, y0);
+      for (let x = 0; x <= L.W; x += 40) g.lineTo(x, y0 + (i ? Math.sin(x * 0.02 + i * 2) * 7 + rand() * 6 : 0));
+      g.lineTo(L.W, L.H); g.fill();
+    });
+    for (let i = 0; i < 900; i++) {
+      const y = L.ground + 12 + rand() * (depth - 12);
+      ellipse(g, rand() * L.W, y, 1 + rand() * 3.5, 1 + rand() * 2, rand() < 0.5 ? 'rgba(255,215,150,.13)' : 'rgba(0,0,0,.2)', rand() * 3);
+    }
+    g.fillStyle = th.ground; g.fillRect(0, L.ground - 5, L.W, 14);
+    g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(0, L.ground + 9, L.W, 5);
+    for (let i = 0; i < 90; i++) ellipse(g, rand() * L.W, L.ground + 2, 2 + rand() * 3, 1.5 + rand() * 2, 'rgba(255,255,255,.18)');
+    // cacti or rocks on the surface
+    const deco = x => {
+      if (envId === 'desert' || envId === 'canyon') {
+        g.strokeStyle = '#3f7f3a'; g.lineCap = 'round'; g.lineWidth = 9; g.beginPath(); g.moveTo(x, L.ground - 4); g.lineTo(x, L.ground - 46); g.stroke();
+        g.lineWidth = 6; g.beginPath(); g.moveTo(x, L.ground - 22); g.lineTo(x - 13, L.ground - 24); g.lineTo(x - 13, L.ground - 38); g.moveTo(x, L.ground - 30); g.lineTo(x + 13, L.ground - 32); g.lineTo(x + 13, L.ground - 42); g.stroke();
+      } else {
+        poly(g, [[x - 24, L.ground - 3], [x - 8, L.ground - 34], [x + 6, L.ground - 20], [x + 14, L.ground - 27], [x + 28, L.ground - 3]]); g.fillStyle = th.near; g.fill();
+        if (envId === 'frost') { poly(g, [[x - 14, L.ground - 22], [x - 8, L.ground - 34], [x + 1, L.ground - 24]]); g.fillStyle = '#fff'; g.fill(); }
+      }
+    };
+    deco(70); deco(L.W - 95);
+    // wooden platform
+    const x0 = L.px - 130, y = L.py + 8;
+    g.fillStyle = '#5a3414'; for (const x of [x0 + 14, x0 + 70, x0 + 180, x0 + 236]) g.fillRect(x, y, 11, L.ground - y + 4);
+    g.strokeStyle = '#5a3414'; g.lineWidth = 4; g.beginPath(); g.moveTo(x0 + 20, y + 2); g.lineTo(x0 + 74, L.ground); g.moveTo(x0 + 242, y + 2); g.lineTo(x0 + 186, L.ground); g.stroke();
+    for (let i = 0; i < 10; i++) { g.fillStyle = i % 2 ? '#a5682c' : '#b97a37'; g.fillRect(x0 + i * 26, y, 26, 11); g.strokeStyle = '#5a3414'; g.lineWidth = 1.5; g.strokeRect(x0 + i * 26, y, 26, 11); }
+    return c;
+  }
+
+  function cloud(g, envId, x, y, s) {
+    g.fillStyle = THEMES[envId].cloud; g.beginPath();
+    for (const [dx, dy, r] of [[0, 0, 16], [20, -8, 20], [42, 0, 15], [20, 4, 18]]) { g.moveTo(x + (dx + r) * s, y + dy * s); g.arc(x + dx * s, y + dy * s, r * s, 0, TAU); }
+    g.fill();
+  }
+
+  const LOOKS = {
+    pete: { hat: '#8a5a24', shirt: '#c0392b', pants: '#36547a', beard: '#e8e2d6', hair: '#d6cfc0', skin: '#e9b184' },
+    dana: { hat: '#e8a21c', shirt: '#2e8b57', pants: '#5b3a29', beard: null, hair: '#b23a1e', skin: '#f0bd94' },
+    lou: { hat: '#2f7d32', shirt: '#6a3d9a', pants: '#3a3a3a', beard: '#8a4b14', hair: '#8a4b14', skin: '#d99a6c' },
+    ike: { hat: '#59636e', shirt: '#1f4f8f', pants: '#2b2b33', beard: '#2b1b10', hair: '#2b1b10', skin: '#a86b43' }
+  };
+
+  /* Miner stands beside the winch; `spin` turns the crank while hauling. */
+  function miner(g, x, y, id, spin, t, mood) {
+    const k = LOOKS[id] || LOOKS.pete;
+    g.save(); g.translate(x, y); g.lineCap = 'round';
+    const bob = Math.sin(t * 3) * 1;
+    g.fillStyle = '#3a2413'; g.fillRect(-17, -7, 15, 8); g.fillRect(4, -7, 15, 8);
+    g.fillStyle = k.pants; g.fillRect(-13, -27, 11, 21); g.fillRect(3, -27, 11, 21);
+    g.translate(0, bob);
+    g.fillStyle = k.shirt; g.beginPath(); g.moveTo(-17, -26); g.lineTo(-13, -53); g.lineTo(14, -53); g.lineTo(18, -26); g.fill();
+    g.fillStyle = k.pants; g.fillRect(-9, -40, 19, 15); g.fillRect(-10, -52, 3, 14); g.fillRect(8, -52, 3, 14);
+    ellipse(g, 1, -63, 12, 12, k.skin);
+    if (id === 'dana') { ellipse(g, -11, -58, 6, 12, k.hair); ellipse(g, 13, -58, 5, 10, k.hair); }
+    ellipse(g, -3, -65, 1.8, 2, '#24150a'); ellipse(g, 7, -65, 1.8, 2, '#24150a');
+    ellipse(g, 3, -61, 3.4, 2.8, '#d38d66');
+    if (k.beard) { g.fillStyle = k.beard; g.beginPath(); g.moveTo(-10, -59); g.quadraticCurveTo(1, -36, 13, -59); g.quadraticCurveTo(1, -54, -10, -59); g.fill(); }
+    g.strokeStyle = '#6e2d18'; g.lineWidth = 1.6; g.beginPath(); g.arc(2, mood > 0 ? -59 : -55, 4, mood > 0 ? 0.3 : 3.6, mood > 0 ? 2.8 : 5.8); g.stroke();
+    ellipse(g, 1, -72, 21, 4.5, k.hat); g.fillStyle = k.hat; g.beginPath(); g.ellipse(1, -73, 12, 13, 0, Math.PI, 0); g.fill();
+    g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(-11, -77, 24, 3.5);
+    // arm to the crank handle
+    const hx = 30 + Math.cos(spin) * 8, hy = -26 + Math.sin(spin) * 8;
+    g.strokeStyle = k.shirt; g.lineWidth = 8; g.beginPath(); g.moveTo(10, -47); g.lineTo(21, -35); g.lineTo(hx, hy); g.stroke();
+    ellipse(g, hx, hy, 4.5, 4.5, k.skin);
+    g.restore();
+  }
+
+  function winch(g, px, py, spin) {
+    g.fillStyle = '#5a3414'; g.fillRect(px - 18, py - 6, 6, 16); g.fillRect(px + 12, py - 6, 6, 16);
+    g.save(); g.translate(px, py - 6);
+    ellipse(g, 0, 0, 13, 13, '#8d949c'); ellipse(g, 0, 0, 9, 9, '#c89b4a'); ellipse(g, 0, 0, 3, 3, '#3c3c44');
+    g.strokeStyle = '#3c3c44'; g.lineWidth = 2.5; g.rotate(spin); g.beginPath(); g.moveTo(-12, 0); g.lineTo(12, 0); g.moveTo(0, -12); g.lineTo(0, 12); g.stroke();
+    g.restore();
+  }
+
+  function claw(g, x, y, angle, open) {
+    g.save(); g.translate(x, y); g.rotate(-angle);
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    const spread = open ? 1 : 0.55;
+    for (const [w, col] of [[6.5, '#3b4046'], [3, '#cfd6de']]) {
+      g.strokeStyle = col; g.lineWidth = w;
+      for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 3, 2); g.lineTo(s * 14 * spread, 9); g.lineTo(s * 6 * spread, 19); g.stroke(); }
+    }
+    ellipse(g, 0, 1, 7, 6, '#7b838d'); ellipse(g, 0, 0, 2.5, 2.5, '#e9edf2');
+    g.restore();
+  }
+
+  /* Small icons for the shop, HUD and menus. */
+  function icon(id, size) {
+    const c = canvas(size * 2, size * 2), g = c.getContext('2d');
+    g.scale(size / 32, size / 32); g.translate(32, 32);
+    const stick = x => { g.fillStyle = '#d63a22'; g.fillRect(x - 6, -12, 12, 34); g.fillStyle = '#ff7a5c'; g.fillRect(x - 3, -12, 3, 34); };
+    switch (id) {
+      case 'dynamite': stick(-13); stick(0); stick(13); g.fillStyle = '#e8c27a'; g.fillRect(-21, 2, 42, 7); g.strokeStyle = '#4a3418'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -12); g.quadraticCurveTo(2, -27, 17, -22); g.stroke(); sparkle(g, 19, -22, 9, 1); break;
+      case 'strength': g.fillStyle = '#4b535e'; g.fillRect(-20, -4, 40, 8); for (const s of [-1, 1]) { g.fillRect(s * 20 - 5, -18, 10, 36); g.fillRect(s * 27 - 3, -11, 6, 22); } break;
+      case 'luck': g.fillStyle = '#2e9b46'; for (let i = 0; i < 4; i++) { g.save(); g.rotate(i * Math.PI / 2 + 0.78); ellipse(g, 0, -13, 9, 12, '#35ad50'); g.restore(); } ellipse(g, 0, 0, 4, 4, '#f4c430'); break;
+      case 'detector': g.strokeStyle = '#6b4a2a'; g.lineWidth = 7; g.beginPath(); g.moveTo(8, 8); g.lineTo(24, 24); g.stroke(); ellipse(g, -6, -6, 19, 19, '#caa14a'); ellipse(g, -6, -6, 14, 14, '#dff6ff'); g.translate(-6, -5); gem(g, 9, ['#f1fdff', '#6fd8ff', '#a6e9ff', '#2a98cc']); break;
+      case 'extraTime': ellipse(g, 0, 2, 23, 23, '#caa14a'); ellipse(g, 0, 2, 18, 18, '#fff8e2'); g.fillStyle = '#caa14a'; g.fillRect(-4, -27, 8, 8); g.strokeStyle = '#4a2a0c'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(0, -10); g.lineTo(0, 2); g.lineTo(10, 8); g.stroke(); break;
+      case 'potion': g.fillStyle = '#d7eefa'; g.fillRect(-6, -22, 12, 16); ellipse(g, 0, 7, 19, 18, '#d7eefa'); ellipse(g, 0, 10, 15, 13, '#8e44ce'); ellipse(g, -6, 5, 4, 5, 'rgba(255,255,255,.7)'); g.fillStyle = '#8a5a2b'; g.fillRect(-8, -27, 16, 8); break;
+      case 'bomb': ellipse(g, -2, 5, 20, 20, '#2b2f36'); ellipse(g, -9, -2, 6, 5, '#7b838d'); g.fillStyle = '#4b535e'; g.fillRect(6, -19, 11, 10); g.strokeStyle = '#8a5a2b'; g.lineWidth = 3; g.beginPath(); g.moveTo(11, -18); g.quadraticCurveTo(14, -29, 24, -25); g.stroke(); sparkle(g, 24, -24, 8, 1); break;
+      default: nugget(g, 24, GM.rng(5), ['#fff6b0', '#ffd42a', '#e09400', '#8a5200']);
+    }
+    return c.toDataURL();
+  }
+
+  function portrait(id) {
+    const c = canvas(160, 180), g = c.getContext('2d'); g.scale(2, 2); miner(g, 30, 86, id, 1.2, 0, 1); return c.toDataURL();
+  }
+
+  return { object, background, cloud, miner, winch, claw, icon, portrait, sparkle, draw };
+})();
+
+/* ===== app.js : screens, input, rendering and the game loop. ===== */
+(function () {
+  const $ = s => document.querySelector(s);
+  const KEY = 'goldMinerClassic.save.v1';
+  const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
+  const canvasEl = $('#game'), ctx = canvasEl.getContext('2d');
+  const TEST = /[?&]test\b/.test(location.search);
+
+  /* ---------- persistence ---------- */
+  function loadProfile() {
+    let local = null, server = window.__SERVER_SAVE__ || null;
+    try { local = JSON.parse(localStorage.getItem(KEY)); } catch (e) { local = null; }
+    const newer = (server && (!local || (server.savedAt || 0) > (local.savedAt || 0))) ? server : local;
+    return GM.sanitize(newer);
+  }
+  let profile = loadProfile();
+  function save() {
+    profile.savedAt = Date.now();
+    const data = JSON.stringify(profile);
+    try { localStorage.setItem(KEY, data); } catch (e) { /* private mode: the launcher file still has it */ }
+    if (window.__TOKEN__) fetch('/save', { method: 'POST', headers: { 'X-Token': window.__TOKEN__ }, body: data, keepalive: true }).catch(() => {});
+  }
+
+  /* ---------- state ---------- */
+  let world = null, screen = 'menu', paused = false, bg = null, shownMoney = 0;
+  let particles = [], floats = [], rings = [], shake = 0, spin = 0, ropeTick = 0, lastSecond = 0, mood = 0, returnTo = 'menu';
+  let dpr = 1;
+
+  /* ---------- screens ---------- */
+  function show(name) {
+    screen = name;
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === name));
+    const playing = name === 'play';
+    $('#hud').classList.toggle('off', !(playing || name === 'pause'));
+    $('#panel').classList.toggle('off', !(playing || name === 'pause'));
+    if (!playing) $('#banner').classList.remove('on');
+  }
+
+  function toast(title, text) {
+    const d = document.createElement('div'); d.className = 'toast';
+    const b = document.createElement('b'); b.textContent = title;
+    const s = document.createElement('span'); s.textContent = text;
+    d.append(b, s); $('#toasts').append(d);
+    while ($('#toasts').children.length > 3) $('#toasts').firstChild.remove();
+    setTimeout(() => d.remove(), 3200);
+  }
+  function achievements() {
+    const fresh = GM.checkAchievements(profile);
+    fresh.forEach(a => toast('Badge: ' + a.name, a.desc));
+    if (fresh.length) GM.Audio.play('badge');
+  }
+
+  function showMenu() {
+    world = null; paused = false;
+    const run = profile.run;
+    $('#btnContinue').hidden = !run;
+    if (run) $('#btnContinue').textContent = 'Continue (Level ' + run.level + ')';
+    $('#btnDaily').hidden = !GM.dailyAvailable(profile, new Date());
+    $('#menuStats').textContent = 'Best ' + fmt(profile.stats.bestScore) + '  •  Highest level ' + profile.stats.highestLevel + '  •  Lifetime ' + fmt(profile.stats.lifetime);
+    show('menu');
+  }
+
+  function newGame() {
+    // A run that is being replaced still earns its place on the score table.
+    if (profile.run && profile.run.score > 0) GM.addHighScore(profile, profile.run.score, profile.run.level, GM.dayString(new Date()), Date.now());
+    profile.run = GM.newRun(profile);
+    GM.applyGift(profile);
+    save(); startLevel();
+  }
+  function continueGame() {
+    if (!profile.run) return newGame();
+    if (profile.run.atShop) openShop(); else startLevel();
+  }
+
+  function startLevel() {
+    const run = profile.run;
+    run.atShop = false;
+    const portrait = window.innerHeight > window.innerWidth;
+    const bonus = run.bonusPending;
+    const perks = GM.perksFor(profile);
+    const level = GM.generateLevel(run.level, { portrait, bonus, luck: perks.luck });
+    // The world works on a copy of the inventory; it is written back when the level ends.
+    world = new GM.World(level, perks, Object.assign({}, run.inv));
+    world.unlockedBefore = GM.CHARACTERS.filter(c => c.test(profile)).map(c => c.id);
+    particles = []; floats = []; rings = []; shake = 0; shownMoney = 0; paused = false; mood = 0; lastSecond = Math.ceil(world.time);
+    show('play'); resize();
+    const b = $('#banner');
+    b.querySelector('h2').textContent = bonus ? 'BONUS GOLD RUSH!' : 'LEVEL ' + run.level;
+    b.querySelector('p').textContent = bonus ? 'Grab all you can in 30 seconds' : level.env.name + '  •  Target ' + fmt(level.target);
+    b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
+    save(); updateHud(true);
+  }
+
+  function endLevel(result) {
+    const run = profile.run;
+    Object.assign(run.inv, world.inv);
+    const alive = GM.settleLevel(profile, result);
+    achievements();
+    const unlocked = GM.CHARACTERS.filter(c => c.test(profile) && !world.unlockedBefore.includes(c.id));
+    if (alive) {
+      run.atShop = true; save();
+      GM.Audio.play('win');
+      $('#doneTitle').textContent = result.bonusLevel ? 'BONUS COMPLETE!' : 'LEVEL ' + result.level + ' COMPLETE!';
+      const rows = [['Money earned', fmt(result.money)], ['Time remaining', result.timeLeft + 's'], ['Objects collected', result.collected], ['Combo bonus (included)', fmt(result.comboBonus)]];
+      result.bonuses.forEach(b => rows.push([b.name, '+' + fmt(b.value)]));
+      rows.push(['Wallet', fmt(run.wallet)]);
+      table($('#doneRows'), rows);
+      $('#btnNext').textContent = run.bonusPending ? 'Play Bonus Level!' : 'Continue to Level ' + run.level;
+      show('done');
+    } else {
+      const rank = GM.addHighScore(profile, run.score, result.level, GM.dayString(new Date()), Date.now());
+      table($('#overRows'), [['Final score', fmt(run.score)], ['Levels completed', run.levelsDone], ['Total gold collected', fmt(run.goldTotal)], ['Objects collected', run.objects], ['Last level', fmt(result.money) + ' of ' + fmt(result.target)]]);
+      $('#overNote').textContent = rank === 0 ? 'New best score!' : rank > 0 ? 'You placed #' + (rank + 1) + ' on the score table.' : '';
+      profile.run = null; save();
+      GM.Audio.play('lose');
+      show('over');
+    }
+    unlocked.forEach(c => toast('Miner unlocked', c.name + ' is waiting in Miners'));
+  }
+
+  function table(el, rows) {
+    el.textContent = '';
+    rows.forEach(([a, b]) => {
+      const d = document.createElement('div'); d.className = 'row';
+      const l = document.createElement('span'); l.textContent = a;
+      const r = document.createElement('b'); r.textContent = b;
+      d.append(l, r); el.append(d);
+    });
+  }
+
+  function openShop() {
+    profile.run.atShop = true; save(); renderShop(); show('shop');
+  }
+  function renderShop() {
+    const run = profile.run, list = $('#shopList'), scroll = list.scrollTop;
+    list.textContent = '';
+    $('#balance').textContent = fmt(run.wallet);
+    $('#shopNext').textContent = run.bonusPending ? 'Play Bonus Level!' : 'Start Level ' + run.level;
+    $('#shopTarget').textContent = run.bonusPending ? 'A bonus round is next: no target.' : 'Next target: ' + fmt(GM.levelTarget(run.level));
+    for (const it of GM.SHOP) {
+      const owned = it.kind === 'item' ? run.inv[it.id] : run.up[it.id];
+      const price = GM.price(run, it.id);
+      const card = document.createElement('div'); card.className = 'card'; card.dataset.id = it.id;
+      card.innerHTML = '<img alt=""><div><h3></h3><p></p><small></small></div><button></button>';
+      card.querySelector('img').src = GM.Art.icon(it.id, 48);
+      card.querySelector('h3').textContent = it.name;
+      card.querySelector('p').textContent = it.desc;
+      card.querySelector('small').textContent = it.kind === 'item' ? 'Owned: ' + owned + ' / ' + it.max : 'Level ' + owned + ' / ' + it.max;
+      const btn = card.querySelector('button');
+      btn.textContent = price === null ? 'MAXED' : 'Buy ' + fmt(price);
+      btn.disabled = price === null || run.wallet < price;
+      btn.onclick = () => {
+        if (GM.buy(profile, it.id)) { GM.Audio.play('buy'); achievements(); save(); renderShop(); }
+        else GM.Audio.play('deny');
+      };
+      list.append(card);
+    }
+    list.scrollTop = scroll;
+  }
+
+  function renderScores() {
+    const el = $('#scoreRows');
+    if (!profile.highScores.length) { el.textContent = 'No scores yet. Go dig!'; }
+    else table(el, profile.highScores.map((h, i) => ['#' + (i + 1) + '   Level ' + h.level + '   ' + h.date, fmt(h.score)]));
+    const s = profile.stats;
+    table($('#statRows'), [['Lifetime earnings', fmt(s.lifetime)], ['Highest level reached', s.highestLevel], ['Total objects collected', s.objects], ['Best score', fmt(s.bestScore)], ['Diamonds found', s.diamonds]]);
+    const badges = $('#badges'); badges.textContent = '';
+    GM.ACHIEVEMENTS.forEach(a => {
+      const d = document.createElement('div'); d.className = 'badge' + (profile.achievements[a.id] ? ' got' : '');
+      d.innerHTML = '<i></i><b></b><span></span>'; d.querySelector('b').textContent = a.name; d.querySelector('span').textContent = a.desc; badges.append(d);
+    });
+  }
+
+  function renderMiners() {
+    const el = $('#minerList'); el.textContent = '';
+    GM.CHARACTERS.forEach(c => {
+      const open = c.test(profile), sel = profile.character === c.id;
+      const d = document.createElement('div'); d.className = 'card miner' + (open ? '' : ' locked'); d.dataset.id = c.id;
+      d.innerHTML = '<img alt=""><div><h3></h3><p></p><small></small></div><button></button>';
+      d.querySelector('img').src = GM.Art.portrait(c.id);
+      d.querySelector('h3').textContent = c.name; d.querySelector('p').textContent = c.perk;
+      d.querySelector('small').textContent = open ? 'Unlocked' : 'Locked: ' + c.how;
+      const b = d.querySelector('button'); b.textContent = sel ? 'Selected' : open ? 'Select' : 'Locked'; b.disabled = !open || sel;
+      b.onclick = () => { profile.character = c.id; save(); GM.Audio.play('click'); renderMiners(); };
+      el.append(d);
+    });
+  }
+
+  function syncSettings() {
+    const s = profile.settings;
+    $('#setMusic').checked = s.music; $('#setSfx').checked = s.sfx; $('#setShake').checked = s.shake; $('#setVolume').value = Math.round(s.volume * 100);
+    const on = s.music || s.sfx;
+    document.querySelectorAll('.soundBtn').forEach(b => { b.textContent = on ? 'Sound: On' : 'Sound: Off'; b.setAttribute('aria-pressed', String(!on)); });
+    GM.Audio.apply(s);
+  }
+  function toggleSound() {
+    const s = profile.settings, on = !(s.music || s.sfx);
+    s.music = on; s.sfx = on; syncSettings(); save();
+  }
+
+  function pause() {
+    if (screen !== 'play' || !world || world.over) return;
+    paused = true; show('pause');
+  }
+  function resume() {
+    if (screen !== 'pause') return;
+    paused = false; show('play');
+  }
+
+  /* ---------- actions ---------- */
+  function fire() { if (screen === 'play' && world) world.fire(); }
+  function use(kind) {
+    if (screen !== 'play' || !world) return;
+    const ok = kind === 'dynamite' ? world.useDynamite() : kind === 'potion' ? world.usePotion() : world.useBomb();
+    if (!ok) GM.Audio.play('deny');
+  }
+  function finishNow() { if (screen === 'play' && world && !world.level.bonus && world.targetMet) { world.finish('player'); handleEvents(); } }
+
+  /* ---------- effects ---------- */
+  function burst(x, y, color, n, speed, grav) {
+    for (let i = 0; i < n && particles.length < 500; i++) {
+      const a = Math.random() * Math.PI * 2, v = speed * (0.3 + Math.random());
+      particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - speed * 0.3, g: grav, life: 0.5 + Math.random() * 0.6, age: 0, color, r: 1.5 + Math.random() * 3 });
+    }
+  }
+  function floatText(x, y, text, color, size) { floats.push({ x, y, text, color, size: size || 24, age: 0 }); }
+
+  function handleEvents() {
+    if (!world) return;
+    for (const e of world.drain()) {
+      const L = world.L;
+      if (e.type === 'fire') GM.Audio.play('release');
+      else if (e.type === 'grab') { GM.Audio.play('grab'); burst(e.item.x, e.item.y, '#c9975a', 14, 80, 180); }
+      else if (e.type === 'wall') { const t = world.tip(); burst(t.x, t.y, '#c9975a', 10, 60, 150); }
+      else if (e.type === 'potion') { GM.Audio.play('potion'); floatText(L.px, L.ground + 60, 'STRENGTH!', '#d9a6ff', 30); }
+      else if (e.type === 'explode') {
+        GM.Audio.play('explosion');
+        burst(e.x, e.y, '#ffb21a', 40, 220, 120); burst(e.x, e.y, '#ff4b1a', 26, 160, 100); burst(e.x, e.y, '#55433a', 26, 110, 60);
+        rings.push({ x: e.x, y: e.y, r: e.r, age: 0 });
+        if (profile.settings.shake) shake = e.source === 'dynamite' ? 6 : 13;
+        if (e.source === 'barrel') floatText(e.x, e.y, 'BOOM!', '#ff8a2a', 32);
+      } else if (e.type === 'collect') {
+        const kind = GM.TYPES[e.item.type].kind;
+        GM.recordCollect(profile, e);
+        GM.Audio.play(kind === 'gem' || kind === 'mole' || e.rare ? 'diamond' : e.value >= 100 || (e.item.type === 'bag') ? 'gold' : 'junk');
+        burst(L.px, L.py + 30, kind === 'gem' || e.rare ? '#bff2ff' : e.value >= 100 ? '#ffd42a' : '#c9975a', 26, 140, 260);
+        const y = L.ground + 52;
+        floatText(L.px, y, e.value > 0 ? '+' + fmt(e.value) : e.label, e.value >= 100 ? '#ffe14a' : '#fff', e.value >= 1000 ? 34 : 26);
+        if (e.item.type === 'bag' && e.value > 0) floatText(L.px, y + 56, e.label, '#fff', 18);
+        if (e.bonus) floatText(L.px, y + 30, 'COMBO x' + e.combo + '  +' + fmt(e.bonus), '#7dffb0', 19);
+        if (e.rare) toast('Rare find!', 'A rare diamond worth ' + fmt(e.value));
+        mood = 2;
+        achievements();
+      } else if (e.type === 'end') {
+        const w = world;
+        setTimeout(() => { if (world === w) endLevel(e.result); }, TEST ? 0 : 600);
+      }
+    }
+  }
+
+  /* ---------- HUD ---------- */
+  const setText = (id, v) => { const el = $(id); if (el.textContent !== String(v)) el.textContent = v; };
+  function updateHud(force) {
+    if (!world) return;
+    shownMoney = force ? world.money : shownMoney + (world.money - shownMoney) * 0.14;
+    if (Math.abs(world.money - shownMoney) < 1) shownMoney = world.money;
+    setText('#hLevel', world.level.bonus ? 'BONUS' : world.level.level);
+    setText('#hMoney', fmt(shownMoney));
+    setText('#hTarget', world.level.bonus ? 'None' : fmt(world.level.target));
+    setText('#hTime', Math.ceil(world.time));
+    setText('#hCount', world.collected);
+    setText('#hWallet', fmt(profile.run ? profile.run.wallet : 0));
+    $('#hTime').classList.toggle('low', world.time <= 10);
+    $('#hMoney').classList.toggle('met', !world.level.bonus && world.targetMet);
+    setText('#nDyn', world.inv.dynamite); setText('#nPot', world.inv.potion); setText('#nBomb', world.inv.bomb);
+    $('#bDyn').disabled = !(world.inv.dynamite > 0 && world.cargo);
+    $('#bPot').disabled = !(world.inv.potion > 0 && world.potionTime <= 0);
+    $('#bBomb').disabled = !(world.inv.bomb > 0 && world.phase === 'swing');
+    setText('#potLabel', world.potionTime > 0 ? Math.ceil(world.potionTime) + 's' : 'Potion');
+    $('#btnFinish').hidden = !(screen === 'play' && !world.level.bonus && world.targetMet && !world.over);
+    const up = profile.run ? profile.run.up : { strength: 0, luck: 0, detector: 0 };
+    setText('#perks', 'Strength ' + up.strength + ' • Luck ' + world.perks.luck + ' • Detector ' + up.detector);
+  }
+
+  /* ---------- rendering ---------- */
+  function resize() {
+    const wrap = $('#stage'), L = world ? world.L : GM.layout(window.innerHeight > window.innerWidth);
+    const availW = wrap.clientWidth, availH = wrap.clientHeight;
+    if (!availW || !availH) return;
+    const k = Math.min(availW / L.W, availH / L.H);
+    canvasEl.style.width = Math.floor(L.W * k) + 'px'; canvasEl.style.height = Math.floor(L.H * k) + 'px';
+    dpr = Math.min(2, k * (window.devicePixelRatio || 1));
+    const w = Math.round(L.W * dpr), h = Math.round(L.H * dpr);
+    if (canvasEl.width !== w || canvasEl.height !== h) { canvasEl.width = w; canvasEl.height = h; bg = null; }
+  }
+
+  let demo = null;
+  function scene() {
+    if (world) return world;
+    const portrait = window.innerHeight > window.innerWidth;
+    if (!demo || demo.level.portrait !== portrait) { demo = new GM.World(GM.generateLevel(3, { seed: 11, portrait }), {}, null, 1); resize(); }
+    return demo;
+  }
+
+  function render(t) {
+    const w = scene(), L = w.L, env = w.level.env.id;
+    if (!bg || bg.env !== env || bg.W !== L.W || bg.cw !== canvasEl.width) { resize(); bg = { env, W: L.W, cw: canvasEl.width, img: GM.Art.background(L, env, canvasEl.width / L.W) }; }
+    const k = canvasEl.width / L.W;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(bg.img, 0, 0);
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    for (let i = 0; i < 4; i++) GM.Art.cloud(ctx, env, ((t * (7 + i * 3) + i * 290) % (L.W + 160)) - 100, 24 + (i % 3) * 20, 0.65 + (i % 2) * 0.3);
+    if (shake > 0.3) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+
+    for (const o of w.objects) GM.Art.object(ctx, o, t);
+
+    // Diamond Detector: ring the gems close to the current aim.
+    if (w.perks.detector > 0) {
+      const sx = Math.sin(w.angle), sy = Math.cos(w.angle), range = [0, 90, 190, 1e9][w.perks.detector];
+      for (const o of w.objects) {
+        const gemLike = GM.TYPES[o.type].kind === 'gem' || o.type === 'mole';
+        if (!gemLike || Math.abs((o.x - L.px) * sy - (o.y - L.py) * sx) > range) continue;
+        ctx.strokeStyle = 'rgba(120,240,255,' + (0.55 + 0.4 * Math.sin(t * 7)) + ')'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 5]);
+        ctx.beginPath(); ctx.arc(o.x, o.y, o.r + 11 + Math.sin(t * 7) * 2, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      }
+    }
+
+    // rope, claw and cargo
+    const tip = w.tip();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#3d2410'; ctx.lineWidth = 3.6; ctx.beginPath(); ctx.moveTo(L.px, L.py); ctx.lineTo(tip.x, tip.y); ctx.stroke();
+    ctx.strokeStyle = '#d9b36c'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(L.px, L.py); ctx.lineTo(tip.x, tip.y); ctx.stroke(); ctx.setLineDash([]);
+    if (w.cargo) {
+      const c = w.tip(w.len + w.cargo.r * 0.75 + 6);
+      GM.Art.object(ctx, w.cargo, t, c.x, c.y, true);
+    }
+    GM.Art.claw(ctx, tip.x, tip.y, w.angle, !w.cargo);
+    GM.Art.winch(ctx, L.px, L.py, spin);
+    GM.Art.miner(ctx, L.px - 58, L.py + 9, profile.character, spin, t, mood > 0 || w.targetMet && w.level.target > 0 ? 1 : 0);
+    if (w.potionTime > 0) for (let i = 0; i < 4; i++) GM.Art.sparkle(ctx, L.px - 58 + Math.sin(t * 5 + i * 1.7) * 26, L.py - 34 + Math.cos(t * 4 + i * 2.1) * 34, 7, 0.8);
+
+    for (const r of rings) {
+      const p = r.age / 0.45;
+      ctx.strokeStyle = 'rgba(255,200,80,' + (1 - p) + ')'; ctx.lineWidth = 10 * (1 - p) + 1;
+      ctx.beginPath(); ctx.arc(r.x, r.y, r.r * p, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,240,180,' + 0.4 * (1 - p) + ')'; ctx.fill();
+    }
+    for (const p of particles) {
+      ctx.globalAlpha = Math.max(0, 1 - p.age / p.life); ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const f of floats) {
+      ctx.globalAlpha = Math.max(0, Math.min(1, (1.5 - f.age) * 2));
+      ctx.font = '900 ' + f.size + 'px Georgia,serif'; ctx.lineWidth = 5; ctx.strokeStyle = '#3a1c05';
+      ctx.strokeText(f.text, f.x, f.y - f.age * 26); ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y - f.age * 26);
+    }
+    ctx.globalAlpha = 1;
+    // credit, painted into the scene
+    ctx.font = '700 12px Georgia,serif'; ctx.textAlign = 'right'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.6)';
+    ctx.strokeText('Developed by CA Randal Rodrigues', L.W - 10, L.H - 10); ctx.fillStyle = '#ffe9b0'; ctx.fillText('Developed by CA Randal Rodrigues', L.W - 10, L.H - 10);
+  }
+
+  /* ---------- loop: fixed-step simulation, one render per frame ---------- */
+  const STEP = 1 / 120;
+  let last = 0, acc = 0;
+  function advance(dt) {
+    if (screen === 'play' && world && !paused) {
+      acc += dt;
+      while (acc >= STEP) { world.update(STEP); acc -= STEP; }
+      handleEvents();
+      if (world.phase !== 'swing') {
+        spin += dt * (world.phase === 'out' ? 16 : -Math.max(2, world.pullSpeed(world.cargo) / 40));
+        ropeTick -= dt;
+        if (ropeTick <= 0) { GM.Audio.play('rope'); ropeTick = world.cargo ? Math.min(0.3, 30 / world.pullSpeed(world.cargo)) : 0.09; }
+      }
+      const sec = Math.ceil(world.time);
+      if (sec !== lastSecond) { if (sec <= 10 && sec > 0) GM.Audio.play('tick'); lastSecond = sec; }
+    }
+    if (screen !== 'pause') {
+      for (const p of particles) { p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; }
+      particles = particles.filter(p => p.age < p.life);
+      floats.forEach(f => f.age += dt); floats = floats.filter(f => f.age < 1.5);
+      rings.forEach(r => r.age += dt); rings = rings.filter(r => r.age < 0.45);
+      shake *= Math.pow(0.002, dt); mood = Math.max(0, mood - dt);
+    }
+  }
+  function frame(ms) {
+    const dt = Math.min(0.1, Math.max(0, (ms - last) / 1000)); last = ms;
+    advance(dt); render(ms / 1000);
+    if (screen === 'play') updateHud(false);
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- input ---------- */
+  function on(id, fn) { $(id).addEventListener('click', e => { GM.Audio.unlock(); GM.Audio.play('click'); e.currentTarget.blur(); fn(); }); }
+  on('#btnPlay', newGame);
+  on('#btnContinue', continueGame);
+  on('#btnHow', () => show('how'));
+  on('#btnSettings', () => { returnTo = 'menu'; syncSettings(); show('settings'); });
+  on('#btnScores', () => { renderScores(); show('scores'); });
+  on('#btnMiners', () => { renderMiners(); show('miners'); });
+  on('#btnDaily', () => {
+    const r = GM.claimDaily(profile, new Date());
+    if (r) {
+      save(); GM.Audio.play('buy');
+      toast('Daily reward, day ' + r.streak, fmt(r.cash) + (r.dynamite ? ' and 1 dynamite' : '') + (profile.run ? ' added to your wallet' : ' saved for your next game'));
+    }
+    showMenu();
+  });
+  document.querySelectorAll('.back').forEach(b => b.addEventListener('click', () => { GM.Audio.unlock(); GM.Audio.play('click'); if (returnTo === 'pause') { returnTo = 'menu'; show('pause'); } else showMenu(); }));
+  on('#btnNext', startLevel);
+  on('#btnShop', openShop);
+  on('#shopNext', startLevel);
+  on('#shopMenu', showMenu);
+  on('#btnRestart', newGame);
+  on('#btnMenu', showMenu);
+  on('#btnPause', pause);
+  on('#btnResume', resume);
+  on('#btnPauseSettings', () => { returnTo = 'pause'; syncSettings(); show('settings'); });
+  on('#btnQuit', showMenu);
+  on('#btnFinish', finishNow);
+  on('#bDyn', () => use('dynamite'));
+  on('#bPot', () => use('potion'));
+  on('#bBomb', () => use('bomb'));
+  document.querySelectorAll('.soundBtn').forEach(b => b.addEventListener('click', () => { GM.Audio.unlock(); toggleSound(); GM.Audio.play('click'); b.blur(); }));
+
+  canvasEl.addEventListener('pointerdown', e => { e.preventDefault(); GM.Audio.unlock(); if (e.button === 0 || e.pointerType !== 'mouse') fire(); });
+  canvasEl.addEventListener('contextmenu', e => e.preventDefault());
+
+  window.addEventListener('keydown', e => {
+    GM.Audio.unlock();
+    const k = e.key.toLowerCase();
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (screen === 'play') {
+      if ([' ', 'arrowdown', 'arrowup', 'enter'].includes(k)) e.preventDefault();
+      if (e.repeat) return;
+      if (k === ' ' || k === 'arrowdown') fire();
+      else if (k === 'd' || k === 'arrowup') use('dynamite');
+      else if (k === 's') use('potion');
+      else if (k === 'b') use('bomb');
+      else if (k === 'enter') finishNow();
+      else if (k === 'p' || k === 'escape') pause();
+      else if (k === 'm') toggleSound();
+    } else if (screen === 'pause' && (k === 'p' || k === 'escape') && !e.repeat) resume();
+    else if (k === 'm' && !e.repeat) toggleSound();
+  });
+
+  $('#setMusic').onchange = e => { profile.settings.music = e.target.checked; syncSettings(); save(); };
+  $('#setSfx').onchange = e => { profile.settings.sfx = e.target.checked; syncSettings(); save(); };
+  $('#setShake').onchange = e => { profile.settings.shake = e.target.checked; save(); };
+  $('#setVolume').oninput = e => { profile.settings.volume = e.target.value / 100; syncSettings(); };
+  $('#setVolume').onchange = () => { save(); GM.Audio.play('gold'); };
+  let resetArmed = false;
+  $('#btnReset').onclick = () => {
+    if (!resetArmed) { resetArmed = true; $('#btnReset').textContent = 'Click again to erase everything'; setTimeout(() => { resetArmed = false; $('#btnReset').textContent = 'Reset all progress'; }, 3000); return; }
+    resetArmed = false; $('#btnReset').textContent = 'Reset all progress';
+    const settings = profile.settings; profile = GM.defaultProfile(); profile.settings = settings; world = null; returnTo = 'menu'; save(); toast('Progress erased', 'A fresh claim awaits.'); showMenu();
+  };
+
+  window.addEventListener('resize', () => { bg = null; resize(); });
+  // The bars can change height (text wrapping), so follow the stage itself as well.
+  if (window.ResizeObserver) new ResizeObserver(() => resize()).observe($('#stage'));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); if (GM.Audio.ctx) GM.Audio.ctx.suspend(); } else if (GM.Audio.ctx) GM.Audio.ctx.resume(); });
+  window.addEventListener('blur', pause);
+
+  /* ---------- launcher heartbeat: lets the Python program exit when the window closes ---------- */
+  if (window.__TOKEN__) {
+    const ping = path => fetch(path, { method: 'POST', headers: { 'X-Token': window.__TOKEN__ }, keepalive: true }).catch(() => {});
+    ping('/ping'); setInterval(() => ping('/ping'), 2000);
+    window.addEventListener('pagehide', () => navigator.sendBeacon('/bye?token=' + window.__TOKEN__));
+  }
+
+  document.querySelectorAll('img[data-icon]').forEach(i => i.src = GM.Art.icon(i.dataset.icon, 32));
+  GM.Audio.settings = profile.settings;
+  syncSettings(); showMenu(); resize();
+  requestAnimationFrame(ms => { last = ms; requestAnimationFrame(frame); });
+
+  if (TEST) window.__gm = {
+    get world() { return world; }, get profile() { return profile; }, get screen() { return screen; },
+    save, startLevel, openShop, showMenu, handleEvents,
+    step(seconds) { const n = Math.round(seconds * 120); for (let i = 0; i < n && world && !world.over; i++) world.update(STEP); handleEvents(); updateHud(true); }
+  };
+})();
+</script>
+</body>
+</html>
